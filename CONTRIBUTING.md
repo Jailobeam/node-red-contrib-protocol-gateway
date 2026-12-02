@@ -26,6 +26,8 @@ Ein älterer Konfigurationsexport soll weiter importierbar bleiben. Neue optiona
 
 `npm run pack` erzeugt eine TGZ unter `release/`. `npm run dist` erstellt dort die ZIP für die jeweilige Linux-Architektur. Ein Versionstag `vX.Y.Z` veröffentlicht nach erfolgreichen Tests auf x64 und ARM64 automatisch beide ZIPs sowie die plattformspezifischen TGZs als GitHub Release. `npm run test:load` startet einen Simulator mit vielen TCP-Geräten; dieser Test gehört in eine passende Entwicklungsumgebung. Ergebnisse eines Simulators sind keine Leistungszusage für Feldgeräte.
 
+In GitHub Releases bleiben die **aktuelle Version und zwei ältere Versionen** mit ihren ZIP- und TGZ-Paketen erhalten. Nach erfolgreicher Veröffentlichung werden ältere reguläre Releases automatisch entfernt. Git-Tags, Quellcode-Historie und der vollständige Changelog bleiben erhalten.
+
 ## Sprache und Lizenz
 
 Die Anwenderdokumentation wird auf Deutsch mit Umlauten geschrieben. Technische Bezeichner im Code bleiben konsistent und überwiegend englisch. Beiträge zum eigenen Projektcode werden unter GPL-3.0-only eingebracht; die ursprünglichen Hinweise zu Drittanbieterdateien bleiben erhalten.

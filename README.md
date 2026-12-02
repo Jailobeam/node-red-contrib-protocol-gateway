@@ -173,6 +173,8 @@ Die Konfiguration erlaubt bis zu **10.000 Datenpunkte und 1.000 Geräte**. Ein L
 
 Die native IEC-Bibliothek enthält eine lokale IPv4-Bindung. Für andere Plattformen genügt es deshalb nicht, eine vorhandene Binärdatei umzubenennen. Hinweise zu Quellen und nativen Builds stehen in [Drittanbieter und Lizenzen](THIRD_PARTY_NOTICES.md).
 
+In GitHub Releases bleiben die **aktuelle Version und zwei ältere Versionen** mit ihren ZIP- und TGZ-Paketen erhalten. Nach erfolgreicher Veröffentlichung werden ältere reguläre Releases automatisch entfernt. Git-Tags, Quellcode-Historie und der vollständige Changelog bleiben erhalten.
+
 ## Installation
 
 1. Unter [Releases](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/releases/latest) die ZIP für **Linux x86-64** oder **Raspberry Pi ARM64** herunterladen und entpacken. Beide enthalten denselben aktuellen Funktionsstand.

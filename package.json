@@ -39,7 +39,8 @@
     "src/",
     "docs/",
     "CHANGELOG.md",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "tools/prune-releases.cjs"
   ],
   "scripts": {
     "test": "node --test --test-force-exit test/*.test.js",
