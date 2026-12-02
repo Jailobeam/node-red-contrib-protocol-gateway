@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          printf 'Fertige Installationspakete für Linux x86-64 und Raspberry Pi ARM64, jeweils mit demselben Funktionsstand.\n\nZIP entpacken und die enthaltene TGZ über die Node-RED-Palette installieren. Anleitung, Beispielflow, Changelog, GPL-Lizenz und Prüfsummen liegen bei.\n\nAlle Tests, Formatprüfung und Paketbau sind auf Linux x64 und ARM64 mit Node.js 22 und 24 erfolgreich durchgelaufen.\n' > release-notes.txt
+          node tools/release-notes.cjs "$GITHUB_REF_NAME" > release-notes.txt
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file release-notes.txt release/x64/*-linux-x64.tgz release/x64/*Linux-x86_64.zip release/arm64/*-linux-arm64.tgz release/arm64/*RaspberryPi-ARM64.zip
       - name: Aktuelle Version und zwei Vorgänger behalten
         env:
