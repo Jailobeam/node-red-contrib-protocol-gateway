@@ -4,6 +4,128 @@
 
 Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Geräte, Register, Umrechnungen, MQTT-Nachrichtenformate und IEC-Adressen werden direkt im Browser eingerichtet. Der Gateway-Node bleibt Teil eines normalen Node-RED-Flows.
 
+## Changelog
+
+Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
+
+### 0.8.1 – Changelog in der Übersicht und aktuelle Plattformpakete
+
+- Vollständigen Änderungsverlauf direkt in der Übersicht ergänzt; die installierte Version ist aufgeklappt.
+- Aufgeklappte Versionen und die Leseposition bleiben bei Live-Aktualisierungen erhalten.
+- Getrennte ZIP-Installationspakete für Linux x86-64 und Raspberry Pi ARM64 mit demselben Funktionsstand eingeführt.
+- Aktuelle ARM64-Bibliothek mit lokaler IEC-Bind-IP-Unterstützung übernommen und ARM64-Prüfungen in GitHub ergänzt.
+- ZIP-Pakete enthalten die TGZ für die Palette, deutsche Anleitung, Installationshelfer, Beispielflow, Changelog, Lizenz und Prüfsummen.
+
+<details>
+<summary>Ältere Versionen anzeigen (0.8.0 bis 0.2.1)</summary>
+
+### 0.8.0 – GitHub-Struktur und Modularisierung
+
+- Modbus-Abfrage, MQTT-Verarbeitung, IEC-Anbindung und Datenpunkt-Veröffentlichung in eigenständige Laufzeitmodule getrennt.
+- Zentrale Oberfläche in gemeinsamen Kontext, Ansichten, Formulare, Aktionen und einen kleinen Startpunkt aufgeteilt.
+- Stylesheets nach Bereichen getrennt und nicht mehr in einer wachsenden Sammeldatei gepflegt.
+- Deutsche README, Installationsanleitung, Architekturübersicht und Beitragsleitfaden mit Umlauten ergänzt.
+- Historisches Changelog, GPL-3.0-Lizenz, Drittanbieterhinweise und nachvollziehbare native Quellen vorbereitet.
+- Reproduzierbare Abhängigkeiten, Codeformatierung und GitHub-Prüfungen ergänzt.
+- Bestehende Node-RED-Schnittstellen, Konfigurationsexporte und Protokollfunktionen beibehalten.
+
+### 0.7.1 – Parallele Erstabfrage
+
+- Erste Abfrage aller aktiven Geräte sofort eingeplant, mit weiterhin maximal 32 gleichzeitig laufenden Geräteabfragen.
+- Bisherige Startstaffel über das gesamte Abfrageintervall entfernt. Bei drei Geräten mit 60 Sekunden Intervall entfällt die Wartefolge 0/20/40 Sekunden.
+- Zeitliche Lastverteilung für spätere Abfragen erhalten; laufende Anfragen desselben Geräts bleiben geordnet.
+- Status „frage ab“ ergänzt. Integrationstest mit drei Geräten und je 50 Datenpunkten hinzugefügt.
+
+### 0.7.0-rpi.1 – Raspberry-Pi-Sonderbuild
+
+- Einmaliges ARM64-Paket auf Basis von 0.7.0 für Raspberry Pi OS Bookworm 64 Bit oder neuer erstellt.
+- Native IEC-Bibliothek für aarch64 mit Bind-IP-Korrektur neu gebaut.
+- 44 Tests sowie Offline-Installation und Node-RED-Start unter ARM64-Emulation geprüft. Keine Leistungsprüfung auf echter Pi-Hardware.
+
+### 0.7.0 – Grafische MQTT-Nachrichtenformate
+
+- Eigene JSON-Nachrichtenformate mit Feldnamen, Datenquellen und typisierten festen Werten ergänzt.
+- Sofortige Vorschau mit Beispieldaten oder einem vorhandenen Datenpunkt hinzugefügt.
+- Formatauswahl und Nachrichtenvorschau je Datenpunkt ergänzt.
+- Vorlage `MeasureValue` mit `type`, `value`, `timestamp` und `unit` hinzugefügt.
+- Zeitzonen und Sommer-/Winterzeit sowie Verhalten bei ungültigen Werten konfigurierbar gemacht.
+- Verschachtelte Feldpfade, Kopieren eigener Formate und Export der Definitionen ergänzt; bisherige Ausgaben erhalten.
+
+### 0.6.1 – Gerät einschließlich Datenpunkten entfernen
+
+- Entfernen eines Geräts mit zugeordneten Datenpunkten ermöglicht.
+- Bestätigung mit Gerätename und Anzahl betroffener Datenpunkte ergänzt.
+- Beim Bestätigen genau das Gerät und seine Datenpunkte aus dem Entwurf entfernt; andere Geräte und Profile bleiben erhalten.
+
+### 0.6.0 – Profiladressen, sichere Bedienung und Formelhilfe
+
+- ASDU gemeinsam für neue Profilgeräte und endgültige IOA je Datenpunkt bearbeitbar gemacht.
+- Strukturierte High/Middle/Low-Eingabe und Zahlendarstellung gegenseitig synchronisiert.
+- High, Middle oder Low optional gemeinsam ersetzen; leere Teile bleiben je Datenpunkt unverändert.
+- Allgemeine IOA-Verschiebung aus der Profilladeoberfläche entfernt.
+- Klickflächen und Abstände für Bearbeiten, Kopieren und Löschen vergrößert; Löschabfragen ergänzt.
+- Formelhilfe mit allen unterstützten Funktionen und direkt übernehmbaren Beispielen hinzugefügt.
+
+### 0.5.4 – Kompakte Profile
+
+- Profile als aufklappbare Zeilen gestaltet; Tabellen erst beim Aufklappen aufgebaut.
+- Schriftgrößen, Zeilenhöhen und Abstände an die Modbus-Geräteansicht angepasst.
+- Profilformulare und Vorschau kompakter angeordnet.
+
+### 0.5.3 – IEC-Typ in der Tabellenüberschrift
+
+- Überschrift „IEC: ASDU / IOA · Typ“ ergänzt, damit beispielsweise `T36` als Typkennung erkennbar ist.
+
+### 0.5.2 – Status benennen
+
+- Schaltfläche „Statuspunkt“ in „Status“ umbenannt.
+
+### 0.5.1 – Lesbarkeit
+
+- Schrift in Modbus-Geräten und Fehlerprotokoll vergrößert, kompakte Darstellung beibehalten.
+
+### 0.5.0 – Diagnose, Adressen und erweiterte Datentypen
+
+- Bisherigen Livewerte-Reiter durch „Fehler & Ereignisse“ ersetzt; Messwerte bleiben unter den Geräten sichtbar.
+- Begrenzten persistenten Verlauf, aktive Fehler, Suche, Filter und zusammengefasste Wiederholungen ergänzt.
+- ASDU/CA und IOA getrennt dargestellt; IOA als Zahl sowie High/Middle/Low bearbeitbar gemacht.
+- Kopieren und Einfügen neuer Datenpunkte mit eigener ID und vorgeschlagenen freien Adressen/Topics ergänzt.
+- Gemeinsame Datentyp-/Bytefolgenauswahl hinzugefügt.
+- Signed/Unsigned 8 und 64 Bit, exakte 64-Bit-Strings, Sign-extended 8 Bit sowie Text-, UTF-16- und Hex-Formate mit Registerlänge ergänzt.
+- Bestehende Export- und Profileinstellungen kompatibel gehalten.
+
+### 0.4.1 – Gerätesuche und kompaktere Datenpunkte
+
+- Suche nach Gerätename, IP, MQTT-Präfix und vollständigem Topic ergänzt.
+- Mehrere Suchbegriffe und Teilstrings ohne Beachtung der Groß-/Kleinschreibung unterstützt.
+- Aufgeklappte Datenpunkttabellen verdichtet und Suchfokus bei Aktualisierungen erhalten.
+
+### 0.4.0 – Gerätepräfixe und Umrechnung
+
+- Kompakte, aufklappbare Modbus-Geräteansicht eingeführt.
+- MQTT-Präfix je Gerät und Topic-Vorschau ergänzt.
+- Gerätestatus als normal nutzbaren Datenpunkt mit Ausgabe über MQTT und IEC 104 ergänzt.
+- Sichere Formelauswertung, Prozentabbildung, Begrenzung und einstellbare Nachkommastellen hinzugefügt.
+- Formel und Rundung auf gesendete Werte angewendet; Geräteprofile und alte Importe angepasst.
+
+### 0.3.0 – 10.000 Datenpunkte
+
+- Konfigurationsgrenze auf 10.000 Datenpunkte erweitert.
+- Zusammenhängende Register gebündelt, Geräteabfragen begrenzt parallelisiert und regelmäßige Abfragen zeitlich verteilt.
+- Rückfall auf Einzelabfragen bei abgelehnten Registerblöcken ergänzt.
+- Lasttests für 500 simulierte Geräte und 10.000 Werte sowie begrenzte Tabellendarstellung ergänzt.
+
+### 0.2.1 – Erste belegte Paketversion
+
+- Node-RED-5-Paket für Modbus TCP, MQTT und einen IEC-104-Server bereitgestellt.
+- Deutsche Gateway-Oberfläche, Geräte- und Datenpunktverwaltung, Profile sowie JSON-Import/-Export enthalten.
+- Native Linux-x64-Bibliothek mit expliziter lokaler IEC-Bind-IP und korrektem Listenerstatus gebündelt.
+- Installation als TGZ mit Laufzeitabhängigkeiten und Node-RED-Beispielflow vorbereitet.
+
+Vor dieser Paketversion gab es Entwicklungsstände ohne hier belegte Release-Historie. Die vorliegende Git-Historie wird beim Import des Projekts begonnen; dieses Changelog ist keine Behauptung über ursprüngliche Git-Tags oder Commit-Zeitpunkte.
+
+</details>
+
 ```mermaid
 flowchart LR
   Geräte[Modbus-TCP-Geräte] --> Abfrage[Parallele Geräteabfrage]
