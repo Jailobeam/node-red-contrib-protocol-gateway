@@ -40,7 +40,7 @@ Die native IEC-Bibliothek enthält eine lokale IPv4-Bindung. Für andere Plattfo
 
 ## Installation
 
-1. Das passende `.tgz`-Installationspaket herunterladen.
+1. Das passende `.tgz`-Installationspaket unter [Releases](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/releases) herunterladen.
 2. Im Node-RED-Editor **Menü → Palette verwalten → Installieren → Upload** öffnen und die TGZ-Datei auswählen.
 3. Bei einem Update den vorhandenen Node-RED-Dienst neu starten.
 4. Bei einer Erstinstallation [den Beispielflow](examples/Gateway.json) importieren, die Zugangsdaten im Gateway-Node setzen und **Deploy** wählen.

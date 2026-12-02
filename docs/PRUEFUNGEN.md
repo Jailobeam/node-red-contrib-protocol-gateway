@@ -17,6 +17,6 @@ Stand: 2. Dezember 2026, Version 0.8.0.
 
 Die DOM-Tests prüfen die Bedienlogik, nicht die visuelle Darstellung in einem echten Browser. Der bestehende Lasttest arbeitet mit simulierten TCP-Geräten und ist keine Zusage für Feldgeräte oder eine bestimmte Hardware.
 
-Die GitHub-Prüfung für Node.js 22 und 24 ist als Workflow eingerichtet. Ein GitHub-Lauf kann erst nach dem Hochladen des Repositorys stattfinden und wird nicht als bereits ausgeführt ausgegeben.
+Nach dem Hochladen wurden auch die GitHub-Prüfungen für Node.js 22 und 24 erfolgreich abgeschlossen: Installation mit `npm ci`, Formatprüfung, Tests und Paketbau. [Prüflauf zur Veröffentlichung von 0.8.0](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/actions/runs/46931450588).
 
 Die produktiven Instanzen wurden für diesen Strukturumbau nicht aktualisiert. Der frühere ARM64-Sonderbuild bleibt ein gesonderter Stand auf Basis von 0.7.0; die aktuelle GitHub-Fassung wurde hier als reguläres Linux-x64-Paket geprüft.
