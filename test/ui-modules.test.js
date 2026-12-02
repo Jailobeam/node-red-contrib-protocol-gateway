@@ -2,6 +2,57 @@
 const test = require('node:test'),
   assert = require('node:assert/strict');
 const { browser, fixture } = require('./helpers/browser-dom.cjs');
+
+test('web updater previews a manual offline upload and requires installation confirmation', async () => {
+  const app = await browser(fixture());
+  const requests = [];
+  const status = {
+    installed: '0.9.0',
+    enabled: true,
+    canRestart: true,
+    arch: 'x64',
+    phase: 'idle',
+  };
+  app.window.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return {
+      ok: true,
+      json: async () =>
+        url === 'api/updates/upload'
+          ? {
+              ...status,
+              phase: 'prepared',
+              candidate: {
+                version: '0.9.1',
+                arch: 'x64',
+                source: 'Manueller Upload',
+                size: 1024,
+                sha256: 'a'.repeat(64),
+                token: 'test-token',
+              },
+            }
+          : status,
+    };
+  };
+  await app.evaluate('GatewayUpdates.refresh()');
+  app.click('[data-nav="settings"]');
+  assert(app.$('.update-card').textContent.includes('ohne Internet'));
+  const input = app.$('[data-update-file]');
+  assert(!input.disabled);
+  Object.defineProperty(input, 'files', {
+    value: [{ name: 'gateway.tgz', size: 4, arrayBuffer: async () => new ArrayBuffer(4) }],
+  });
+  app.event(input, 'change');
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert(app.$('.update-card').textContent.includes('0.9.1'));
+  assert.equal(
+    requests.find((r) => r.url === 'api/updates/upload').options.headers['Content-Type'],
+    'application/octet-stream',
+  );
+  app.window.confirm = () => false;
+  app.click('[data-update-action="install"]');
+  assert(!requests.some((r) => r.url === 'api/updates/install'));
+});
 test('modular browser editor saves nested typed message fields and previews a selected live point', async () => {
   const app = await browser(fixture()),
     { $, click, input } = app;

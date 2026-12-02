@@ -7,6 +7,7 @@ const Engine = require('../engine'),
   gatewayAuth = require('../gateway-auth');
 const version = require('../package.json').version;
 const changelog = require('../src/changelog').releases;
+const { Updates } = require('../src/updates');
 module.exports = function (RED) {
   let engine = null,
     owner = null;
@@ -17,6 +18,55 @@ module.exports = function (RED) {
       : String(RED.settings.httpAdminRoot || '/').replace(/\/$/, '') + '/';
   const uiPath = String(RED.settings.httpNodeRoot || '').replace(/\/$/, '') + '/gateway/';
   router.use(gatewayAuth(() => owner));
+  const updateMode = process.env.PROTOCOL_GATEWAY_WEB_UPDATES;
+  const updates = new Updates({
+    userDir: RED.settings.userDir,
+    moduleDir: path.resolve(__dirname, '..'),
+    version,
+    enabled:
+      process.platform === 'linux' &&
+      ['x64', 'arm64'].includes(process.arch) &&
+      ['systemd', 'manual'].includes(updateMode),
+    canRestart: updateMode === 'systemd' && !!process.env.INVOCATION_ID,
+    stop: () => engine.stop(),
+    start: () => engine.restart(),
+    restart: () => process.exit(75),
+  });
+  let updateInit;
+  const updateRoute = (fn) => async (req, res) => {
+    try {
+      await (updateInit ||= updates.init());
+      res.json(await fn(req));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  };
+  router.get(
+    '/api/updates',
+    updateRoute(() => updates.status()),
+  );
+  router.post(
+    '/api/updates/check',
+    updateRoute(() => updates.check()),
+  );
+  router.post(
+    '/api/updates/online',
+    updateRoute(() => updates.online()),
+  );
+  router.put(
+    '/api/updates/upload',
+    express.raw({ type: 'application/octet-stream', limit: '32mb' }),
+    updateRoute((req) => updates.prepare(req.body)),
+  );
+  router.post(
+    '/api/updates/install',
+    express.json({ limit: '4kb' }),
+    updateRoute((req) => updates.install(req.body?.token)),
+  );
+  router.post(
+    '/api/updates/restart',
+    updateRoute(() => updates.restart()),
+  );
   router.get('/api/meta', (_req, res) =>
     res.json({
       version,
@@ -33,6 +83,10 @@ module.exports = function (RED) {
   router.get('/api/config', (_req, res) => res.json(engine.publicConfig()));
   router.put('/api/config', express.json({ limit: '16mb' }), async (req, res) => {
     try {
+      if (['installing', 'restart-ready', 'restarting'].includes(updates.state.phase))
+        return res
+          .status(409)
+          .json({ error: 'Während des Updates können keine Einstellungen aktiviert werden.' });
       res.json(await engine.save(req.body));
     } catch (e) {
       engine.log('Konfiguration nicht übernommen: ' + e.message, 'warn', 'Konfiguration');

@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+## 0.9.0 – Updates über die Weboberfläche
+
+- Update-Bereich unter „Sicherung & Hilfe“ ergänzt: GitHub Releases prüfen oder eine TGZ ohne Internet hochladen.
+- Paketname, Version, Architektur, Archivpfade und SHA-256 vor der Installation prüfen; Online-Downloads zusätzlich mit der GitHub-Prüfsumme vergleichen.
+- Konfiguration und bisherigen Modulstand sichern; bei Installationsfehlern den Modulstand automatisch wiederherstellen.
+- Offline-Installation mit gebündelten Abhängigkeiten und anschließendem Neustart des vorhandenen Node-RED-Dienstes.
+- Einmalige Aktivierung für Linux-Dienste vorgesehen; der Gateway-Prozess benötigt keine Root-Rechte.
+
 ## 0.8.1 – Changelog in der Übersicht und aktuelle Plattformpakete
 
 - Vollständigen Änderungsverlauf direkt in der Übersicht ergänzt; die installierte Version ist aufgeklappt.

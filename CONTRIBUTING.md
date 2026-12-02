@@ -17,7 +17,7 @@ Die vollständigen Protokolltests benötigen die vorgesehene native Bibliothek. 
 1. Einen Branch vom aktuellen Entwicklungsstand anlegen.
 2. Die Änderung im passenden Modul vornehmen; [die Architekturübersicht](docs/ARCHITEKTUR.md) zeigt die Zuständigkeiten.
 3. Bei geänderten Berechnungen, Protokollabläufen oder Konfigurationen einen aussagekräftigen Test ergänzen.
-4. `npm run format` ausführen, Tests prüfen und den passenden Changelog-Eintrag ergänzen.
+4. `npm run format` ausführen, Tests prüfen und den passenden Changelog-Eintrag ergänzen. Danach `node tools/sync-readme-changelog.cjs` ausführen und die README formatieren, damit die GitHub-Hauptseite denselben Verlauf zeigt.
 5. Einen Pull Request mit Problem, neuem Verhalten und Prüfung öffnen.
 
 Ein älterer Konfigurationsexport soll weiter importierbar bleiben. Neue optionale Felder benötigen neutrale Standardwerte. Bestehende MQTT-Topics, ASDU-/IOA-Zuordnungen und gespeicherte Passwörter dürfen nicht nebenbei verändert werden.

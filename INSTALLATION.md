@@ -55,3 +55,29 @@ Die Laufzeit verwendet `protocol-gateway/gateway.json` und `protocol-gateway/eve
 ## Native Bibliothek
 
 Die reguläre Linux-x64-Bibliothek wurde für die lokale IEC-Bind-IP angepasst. Andere Architekturen benötigen einen eigenen Build. Quellen, Änderungsnachweise und Buildhinweise stehen unter [vendor/iec60870](vendor/iec60870) und in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Web-Updates einrichten
+
+Ab Version 0.9.0 zeigt „Sicherung & Hilfe“ den Bereich „Gateway aktualisieren“. Die Update-Funktion muss für die Installation einmalig freigeschaltet werden. Bei einem vorhandenen systemd-Dienst als Administrator aus dem entpackten Release-ZIP ausführen:
+
+```sh
+sudo sh web-updates-aktivieren.sh nodered.service
+```
+
+Den tatsächlichen Dienstnamen verwenden, falls er anders heißt. Der Helfer ergänzt eine systemd-Drop-in-Datei mit `PROTOCOL_GATEWAY_WEB_UPDATES=systemd` und `Restart=on-failure`, lädt die Dienstkonfiguration und startet den vorhandenen Dienst neu. Es werden keine Root-Rechte an den Gateway vergeben. Voraussetzung ist, dass das Gateway im beschreibbaren Node-RED-userDir installiert ist und `node` sowie `npm` im Dienst-PATH stehen.
+
+Unter einem anderen Prozessbetreuer kann der Administrator `PROTOCOL_GATEWAY_WEB_UPDATES=manual` setzen. Dann funktioniert die Installation, der Neustart erfolgt über den jeweiligen Prozessbetreuer. Ohne Freischaltung bleibt die Installation im Web deaktiviert.
+
+### Online und ohne Internet
+
+Online „Auf Updates prüfen“ und danach „Version herunterladen“ wählen. Es werden ausschließlich reguläre Releases aus diesem GitHub-Repository verwendet; der SHA-256-Wert wird mit der GitHub-Angabe verglichen.
+
+Offline die Release-ZIP auf einem Rechner mit Internet herunterladen, auf das Ziel übertragen und entpacken. Im Gateway die enthaltene TGZ unter „Manuelles Update“ auswählen. Prüfsumme mit `SHA256SUMS.txt` aus der ZIP beziehungsweise dem Release vergleichen. Dieser Weg fragt GitHub nicht ab. Auch npm arbeitet bei der Installation ausschließlich offline und führt keine Installationsskripte aus.
+
+Nach der Paketprüfung ausdrücklich „Sichern und installieren“ wählen. Nicht aktivierte Konfigurationsänderungen vorher speichern. Das Gateway hält seine Geräteabfrage an, sichert den bisherigen Modulstand und die Konfiguration, installiert und wartet anschließend auf „Node-RED jetzt neu starten“. Beim Neustart sind alle Node-RED-Flows kurz unterbrochen.
+
+### Sicherungen und Fehler
+
+Eigene Update-Sicherungen liegen geschützt unter `userDir/protocol-gateway-updates/backups/`. Jede enthält den bisherigen Modulstand, die bisherigen npm-Metadaten, die Konfiguration als `configuration.tgz` und das verwendete Installationspaket. Andere Node-RED-Module sind nicht in dieser Sicherung enthalten. Es müssen mindestens 512 MiB plus Platz für das Paket frei sein. Die Sicherungen werden nicht automatisch gelöscht.
+
+Bei einem erkannten Installationsfehler werden der bisherige Gateway-Modulstand und die npm-Metadaten wiederhergestellt; die Geräteabfrage wird wieder gestartet. Wenn der Rechner während der Installation ausfällt oder die Wiederherstellung scheitert, den Dienst stoppen und die angezeigte Sicherung auf dem Host prüfen. `previous-module` enthält den zuvor installierten Gateway; `package.json` und gegebenenfalls `package-lock.json` gehören zurück in das userDir. Danach den vorhandenen Dienst starten.

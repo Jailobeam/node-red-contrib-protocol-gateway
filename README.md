@@ -8,6 +8,17 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+### 0.9.0 – Updates über die Weboberfläche
+
+- Update-Bereich unter „Sicherung & Hilfe“ ergänzt: GitHub Releases prüfen oder eine TGZ ohne Internet hochladen.
+- Paketname, Version, Architektur, Archivpfade und SHA-256 vor der Installation prüfen; Online-Downloads zusätzlich mit der GitHub-Prüfsumme vergleichen.
+- Konfiguration und bisherigen Modulstand sichern; bei Installationsfehlern den Modulstand automatisch wiederherstellen.
+- Offline-Installation mit gebündelten Abhängigkeiten und anschließendem Neustart des vorhandenen Node-RED-Dienstes.
+- Einmalige Aktivierung für Linux-Dienste vorgesehen; der Gateway-Prozess benötigt keine Root-Rechte.
+
+<details>
+<summary>Ältere Versionen anzeigen</summary>
+
 ### 0.8.1 – Changelog in der Übersicht und aktuelle Plattformpakete
 
 - Vollständigen Änderungsverlauf direkt in der Übersicht ergänzt; die installierte Version ist aufgeklappt.
@@ -15,9 +26,6 @@ Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit d
 - Getrennte ZIP-Installationspakete für Linux x86-64 und Raspberry Pi ARM64 mit demselben Funktionsstand eingeführt.
 - Aktuelle ARM64-Bibliothek mit lokaler IEC-Bind-IP-Unterstützung übernommen und ARM64-Prüfungen in GitHub ergänzt.
 - ZIP-Pakete enthalten die TGZ für die Palette, deutsche Anleitung, Installationshelfer, Beispielflow, Changelog, Lizenz und Prüfsummen.
-
-<details>
-<summary>Ältere Versionen anzeigen (0.8.0 bis 0.2.1)</summary>
 
 ### 0.8.0 – GitHub-Struktur und Modularisierung
 
@@ -173,6 +181,14 @@ Der bisherige Gateway-Node und die vorhandene Konfiguration bleiben bei einem Pa
 Weitere Wege, Updates und die Übernahme bestehender Konfigurationen beschreibt [die Installationsanleitung](INSTALLATION.md).
 
 Der vollständige Changelog ist auch direkt auf der **Übersicht** der Gateway-Oberfläche verfügbar. Die installierte Version ist zunächst aufgeklappt.
+
+## Updates über die Weboberfläche
+
+Unter **Sicherung & Hilfe → Gateway aktualisieren** kann ein GitHub Release geladen oder eine **TGZ manuell hochgeladen** werden. Der manuelle Weg benötigt auf dem Gateway keinen Internetzugang. Die ZIP vorher entpacken und die TGZ für die passende Architektur wählen.
+
+Das Paket wird zunächst geprüft. Erst **Sichern und installieren** startet die Offline-Installation. Danach **Node-RED jetzt neu starten** wählen. Dabei werden alle Flows kurz unterbrochen.
+
+Einmalig auf dem Host mit einem vorhandenen systemd-Dienst einrichten: `sudo sh web-updates-aktivieren.sh nodered.service` aus der Release-ZIP. Der Gateway läuft weiterhin als sein bisheriger Dienstbenutzer. [Details und Wiederherstellung](INSTALLATION.md#web-updates-einrichten).
 
 ## Ein Beispiel: MQTT im gewünschten JSON-Format
 

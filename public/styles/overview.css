@@ -27,3 +27,14 @@
 .changelog-release li + li {
   margin-top: 6px;
 }
+
+.update-card .toolbar-actions {
+  flex-wrap: wrap;
+  align-items: end;
+}
+.update-card input[type='file'] {
+  max-width: 100%;
+}
+.update-hash {
+  overflow-wrap: anywhere;
+}

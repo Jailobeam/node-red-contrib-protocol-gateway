@@ -143,6 +143,7 @@ async function refresh() {
   try {
     state = await api('state');
     if (page === 'logs') await GatewayLogUI.refresh(false);
+    if (page === 'settings') await GatewayUpdates.refresh();
     $('#connection').textContent =
       (state.active ? '● Node-RED aktiv' : '○ Gateway-Node inaktiv') +
       ' · ' +

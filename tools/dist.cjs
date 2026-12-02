@@ -59,6 +59,9 @@ try {
   ])
     content[file] = fs.readFileSync(path.join(root, file));
   content['Gateway-Flow.json'] = fs.readFileSync(path.join(root, 'examples/Gateway.json'));
+  content['web-updates-aktivieren.sh'] = fs.readFileSync(
+    path.join(root, 'tools/enable-web-updates.sh'),
+  );
   content['install.sh'] = Buffer.from(
     fs
       .readFileSync(path.join(root, 'tools/install.sh'), 'utf8')
