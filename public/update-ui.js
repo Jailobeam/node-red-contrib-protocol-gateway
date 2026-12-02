@@ -49,7 +49,7 @@ const GatewayUpdates = (() => {
     try {
       if (action === 'check') {
         latest = await api('updates/check', { method: 'POST' });
-        note = '';
+        note = 'Prüfung abgeschlossen.';
       } else if (action === 'upload') {
         if (!file || file.size > 32 * 1024 * 1024 || !/\.tgz$/i.test(file.name))
           throw Error('Bitte eine TGZ-Datei bis 32 MiB auswählen.');

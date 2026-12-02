@@ -2,6 +2,11 @@
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+## 0.9.1 – Status nach der Update-Prüfung
+
+- Nach erfolgreicher Online-Prüfung einen eindeutigen Abschlussstatus anzeigen; widersprüchliche Meldung „Noch kein Update geprüft“ entfernt.
+- Oberflächentest für die abgeschlossene Update-Prüfung ergänzt.
+
 ## 0.9.0 – Updates über die Weboberfläche
 
 - Update-Bereich unter „Sicherung & Hilfe“ ergänzt: GitHub Releases prüfen oder eine TGZ ohne Internet hochladen.

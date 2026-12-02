@@ -8,6 +8,14 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+### 0.9.1 – Status nach der Update-Prüfung
+
+- Nach erfolgreicher Online-Prüfung einen eindeutigen Abschlussstatus anzeigen; widersprüchliche Meldung „Noch kein Update geprüft“ entfernt.
+- Oberflächentest für die abgeschlossene Update-Prüfung ergänzt.
+
+<details>
+<summary>Ältere Versionen anzeigen</summary>
+
 ### 0.9.0 – Updates über die Weboberfläche
 
 - Update-Bereich unter „Sicherung & Hilfe“ ergänzt: GitHub Releases prüfen oder eine TGZ ohne Internet hochladen.
@@ -15,9 +23,6 @@ Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit d
 - Konfiguration und bisherigen Modulstand sichern; bei Installationsfehlern den Modulstand automatisch wiederherstellen.
 - Offline-Installation mit gebündelten Abhängigkeiten und anschließendem Neustart des vorhandenen Node-RED-Dienstes.
 - Einmalige Aktivierung für Linux-Dienste vorgesehen; der Gateway-Prozess benötigt keine Root-Rechte.
-
-<details>
-<summary>Ältere Versionen anzeigen</summary>
 
 ### 0.8.1 – Changelog in der Übersicht und aktuelle Plattformpakete
 

@@ -1,10 +1,10 @@
 # Prüfstand der GitHub-Fassung
 
-Stand: 2. Dezember 2026, Version 0.9.0.
+Stand: 2. Dezember 2026, Version 0.9.1.
 
 ## Ausgeführt
 
-- 56 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- 57 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
 - Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich aller unterstützten IEC-Meldetypen, Adressierung, Ausfall und Wiederherstellung.
 - Import älterer Konfigurationen, Geräteprofile, Formeln, Datentypen und MQTT-Nachrichtenformate geprüft.
 - Zusätzliche DOM-Tests für die modulare Oberfläche: Nachrichteneditor mit Vorschau, strukturierte IOA, Formelhilfe sowie Abbruch und Bestätigung beim kaskadierenden Löschen.

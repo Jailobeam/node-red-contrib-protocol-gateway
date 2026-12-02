@@ -3,6 +3,23 @@ const test = require('node:test'),
   assert = require('node:assert/strict');
 const { browser, fixture } = require('./helpers/browser-dom.cjs');
 
+test('completed update check replaces the initial unchecked status', async () => {
+  const app = await browser(fixture());
+  app.window.fetch = async (url) => ({
+    ok: true,
+    json: async () =>
+      url === 'api/updates/check'
+        ? { version: '0.9.1', available: false }
+        : { enabled: true, phase: 'idle', arch: 'x64', message: 'Noch kein Update geprüft.' },
+  });
+  await app.evaluate('GatewayUpdates.refresh()');
+  app.click('[data-nav="settings"]');
+  app.click('[data-update-action="check"]');
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert(app.$('.update-card').textContent.includes('Prüfung abgeschlossen.'));
+  assert(!app.$('.update-card').textContent.includes('Noch kein Update geprüft.'));
+});
+
 test('web updater previews a manual offline upload and requires installation confirmation', async () => {
   const app = await browser(fixture());
   const requests = [];
