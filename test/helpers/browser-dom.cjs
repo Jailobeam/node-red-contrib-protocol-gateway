@@ -29,7 +29,11 @@ async function browser(config) {
         url === 'api/config'
           ? fixture
           : url === 'api/meta'
-            ? { version: '0.8.0', editorPath: '/red/' }
+            ? {
+                version: require('../../package.json').version,
+                editorPath: '/red/',
+                changelog: require('../../src/changelog').releases,
+              }
             : runtime,
       ),
   });
@@ -42,6 +46,16 @@ async function browser(config) {
   window.HTMLElement.prototype.setCustomValidity = function (message) {
     this.validationMessage = message;
   };
+  Object.defineProperty(window.HTMLElement.prototype, 'open', {
+    get() {
+      return this.hasAttribute('open');
+    },
+    set(value) {
+      if (value) this.setAttribute('open', '');
+      else this.removeAttribute('open');
+    },
+    configurable: true,
+  });
   Object.defineProperty(window.HTMLInputElement.prototype, 'checked', {
     get() {
       return this.hasAttribute('checked');

@@ -24,7 +24,7 @@ Ein älterer Konfigurationsexport soll weiter importierbar bleiben. Neue optiona
 
 ## Pakete und Lasttest
 
-`npm run pack` erzeugt eine TGZ unter `release/`. `npm run test:load` startet einen Simulator mit vielen TCP-Geräten; dieser Test gehört in eine passende Entwicklungsumgebung. Ergebnisse eines Simulators sind keine Leistungszusage für Feldgeräte.
+`npm run pack` erzeugt eine TGZ unter `release/`. `npm run dist` erstellt dort die ZIP für die jeweilige Linux-Architektur. Ein Versionstag `vX.Y.Z` veröffentlicht nach erfolgreichen Tests auf x64 und ARM64 automatisch beide ZIPs sowie die plattformspezifischen TGZs als GitHub Release. `npm run test:load` startet einen Simulator mit vielen TCP-Geräten; dieser Test gehört in eine passende Entwicklungsumgebung. Ergebnisse eines Simulators sind keine Leistungszusage für Feldgeräte.
 
 ## Sprache und Lizenz
 

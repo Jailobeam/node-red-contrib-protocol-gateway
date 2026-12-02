@@ -29,18 +29,18 @@ Die Konfiguration erlaubt bis zu **10.000 Datenpunkte und 1.000 Geräte**. Ein L
 
 ## Voraussetzungen
 
-| Bestandteil                  | Voraussetzung                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| Node-RED                     | Version 5 oder neuer                                                                    |
-| Node.js                      | Mindestens 22.9                                                                         |
-| Reguläres Installationspaket | Linux x64 mit glibc                                                                     |
-| Raspberry Pi                 | Separater ARM64-Sonderbuild auf Basis 0.7.0; Raspberry Pi OS Bookworm 64 Bit oder neuer |
+| Bestandteil                  | Voraussetzung                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| Node-RED                     | Version 5 oder neuer                                                                |
+| Node.js                      | Mindestens 22.9                                                                     |
+| Reguläres Installationspaket | Linux x64 mit glibc                                                                 |
+| Raspberry Pi                 | ARM64-Paket derselben aktuellen Version; Raspberry Pi OS Bookworm 64 Bit oder neuer |
 
 Die native IEC-Bibliothek enthält eine lokale IPv4-Bindung. Für andere Plattformen genügt es deshalb nicht, eine vorhandene Binärdatei umzubenennen. Hinweise zu Quellen und nativen Builds stehen in [Drittanbieter und Lizenzen](THIRD_PARTY_NOTICES.md).
 
 ## Installation
 
-1. Das passende `.tgz`-Installationspaket unter [Releases](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/releases) herunterladen.
+1. Unter [Releases](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/releases/latest) die ZIP für **Linux x86-64** oder **Raspberry Pi ARM64** herunterladen und entpacken. Beide enthalten denselben aktuellen Funktionsstand.
 2. Im Node-RED-Editor **Menü → Palette verwalten → Installieren → Upload** öffnen und die TGZ-Datei auswählen.
 3. Bei einem Update den vorhandenen Node-RED-Dienst neu starten.
 4. Bei einer Erstinstallation [den Beispielflow](examples/Gateway.json) importieren, die Zugangsdaten im Gateway-Node setzen und **Deploy** wählen.
@@ -49,6 +49,8 @@ Die native IEC-Bibliothek enthält eine lokale IPv4-Bindung. Für andere Plattfo
 Der bisherige Gateway-Node und die vorhandene Konfiguration bleiben bei einem Paket-Update bestehen. Es darf nur ein aktiver Gateway-Node pro Node-RED-Instanz laufen.
 
 Weitere Wege, Updates und die Übernahme bestehender Konfigurationen beschreibt [die Installationsanleitung](INSTALLATION.md).
+
+Der vollständige Changelog ist auch direkt auf der **Übersicht** der Gateway-Oberfläche verfügbar. Die installierte Version ist zunächst aufgeklappt.
 
 ## Ein Beispiel: MQTT im gewünschten JSON-Format
 
@@ -75,6 +77,8 @@ npm test
 npm run format:check
 npm run pack
 ```
+
+`npm run dist` erstellt unter Linux zusätzlich eine ZIP mit plattformspezifischer TGZ, Anleitung, Installationshelfer und Prüfsummen. Ohne Argument wird für die eigene Architektur gebaut; `npm run dist -- x64` oder `npm run dist -- arm64` wählt das Ziel ausdrücklich aus. Native Laufzeittests müssen auf der Zielarchitektur erfolgen.
 
 Das erzeugte Node-RED-Paket liegt danach im Ordner `release/`. Laufzeitabhängigkeiten werden beim Packen gebündelt. Für das reguläre Linux-x64-Paket ist die native Bibliothek bereits enthalten.
 

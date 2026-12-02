@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-protocol-gateway",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Modularer Node-RED-Protokollkonverter für Modbus TCP, MQTT und IEC 60870-5-104",
   "license": "GPL-3.0-only",
@@ -46,7 +46,9 @@
     "test:load": "node test/scale-load.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "pack": "node tools/pack.cjs"
+    "pack": "node tools/pack.cjs",
+    "dist": "node tools/dist.cjs",
+    "test:dist": "node tools/check-dist.cjs"
   },
   "dependencies": {
     "express": "4.22.3",
@@ -60,7 +62,8 @@
   ],
   "devDependencies": {
     "prettier": "3.10.1",
-    "linkedom": "0.18.15"
+    "linkedom": "0.18.15",
+    "fflate": "0.8.2"
   },
   "repository": {
     "type": "git",

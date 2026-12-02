@@ -2,14 +2,22 @@
 
 ## Über die Node-RED-Palette
 
-Vorausgesetzt sind Node-RED 5 und Node.js ab 22.9. Für das reguläre Paket wird Linux x64 mit glibc verwendet. Das Raspberry-Pi-ARM64-Paket ist ein gesonderter Build; seine Systemanforderungen stehen in der beiliegenden Anleitung.
+Vorausgesetzt sind Node-RED 5 und Node.js ab 22.9. Für das reguläre Paket wird Linux x64 mit glibc verwendet. Das Raspberry-Pi-ARM64-Paket hat denselben Funktionsstand und benötigt Raspberry Pi OS Bookworm 64 Bit oder neuer (glibc ab 2.36).
 
-1. Die passende TGZ-Datei verwenden. Eine ZIP mit Anleitungen ist kein Node-RED-Modul.
+1. Unter [GitHub Releases](https://github.com/Jailobeam/node-red-contrib-protocol-gateway/releases/latest) die ZIP für Linux x86-64 oder Raspberry Pi ARM64 herunterladen und entpacken. Die enthaltene TGZ-Datei ist das Node-RED-Modul.
 2. Im Editor **Menü → Palette verwalten → Installieren → Upload** wählen.
 3. Die TGZ-Datei hochladen und nach einem Update den bestehenden Node-RED-Dienst neu starten.
 4. Die Gateway-Seite mit **Strg+F5** neu laden.
 
 Bei einem Update den bestehenden Gateway-Node behalten. Eine Erstinstallation benötigt einen `protocol-gateway`-Node, Zugangsdaten im Node und einen Deploy. Der Ausgang liefert Messwerte an den übrigen Flow. Der [Beispielflow](examples/Gateway.json) enthält keine produktiven Zugangsdaten.
+
+## ZIP-Pakete und Installationshelfer
+
+Jedes Release enthält zwei fertige ZIP-Installationspakete: `Linux-x86_64` für einen normalen Intel-/AMD-Linux-Rechner, eine VM oder einen Container, und `RaspberryPi-ARM64` für ein 64-Bit-System auf dem Raspberry Pi. `uname -m` zeigt entsprechend `x86_64` oder `aarch64`. Eine 32-Bit-x86-Installation und ein 32-Bit-Pi sind nicht diese Zielplattformen.
+
+Neben der TGZ enthält die ZIP eine Kurzanleitung, Changelog, Lizenz, Prüfsummen und den Beispielflow. Nur bei der Erstinstallation den Beispielflow importieren.
+
+Als Alternative zum Palette-Upload Node-RED stoppen und `sh install.sh /absoluter/pfad/zum/userDir` als Besitzer dieses Verzeichnisses aufrufen. Der Helfer prüft die Architektur und legt eine vollständige Sicherung im geschützten Unterordner `protocol-gateway-install-backups` an. Danach den vorhandenen Node-RED-Dienst wieder starten. Der Helfer verändert keine Dienste und installiert keine zweite Node-RED-Instanz.
 
 ## Aus dem Repository ein Paket bauen
 

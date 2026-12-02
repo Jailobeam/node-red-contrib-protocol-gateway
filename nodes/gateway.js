@@ -6,6 +6,7 @@ const express = require('express'),
 const Engine = require('../engine'),
   gatewayAuth = require('../gateway-auth');
 const version = require('../package.json').version;
+const changelog = require('../src/changelog').releases;
 module.exports = function (RED) {
   let engine = null,
     owner = null;
@@ -19,6 +20,7 @@ module.exports = function (RED) {
   router.get('/api/meta', (_req, res) =>
     res.json({
       version,
+      changelog,
       editorPath: adminPath,
       uiPath,
       interfaces: Object.entries(os.networkInterfaces()).flatMap(([name, addresses]) =>

@@ -11,7 +11,11 @@ Based on `ih-lib60870-node` 1.0.79 by Amigo909090.
 The Linux x64 binding is rebuilt for this gateway with a small local-address
 extension: `IEC104Server.start({ip: ...})` calls `CS104_Slave_setLocalAddress`.
 It also reports the actual listener-running state and exposes
-`gatewayLocalAddressSupport`. Other bundled upstream platform builds are
+`gatewayLocalAddressSupport`. The Linux ARM64 binding was rebuilt from the same
+patched sources with GCC 12 for Raspberry Pi OS Bookworm 64 Bit (glibc >=2.36).
+It is the tested native binding first delivered in 0.7.0-rpi.1; the JavaScript
+gateway is now distributed at the same current version on x64 and ARM64.
+Other bundled upstream platform builds are
 unchanged and do not expose this extension. Explicit IEC bind addresses are
 rejected on such builds rather than silently listening on every interface.
 

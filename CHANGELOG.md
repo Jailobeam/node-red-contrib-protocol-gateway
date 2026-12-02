@@ -2,6 +2,14 @@
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+## 0.8.1 – Changelog in der Übersicht und aktuelle Plattformpakete
+
+- Vollständigen Änderungsverlauf direkt in der Übersicht ergänzt; die installierte Version ist aufgeklappt.
+- Aufgeklappte Versionen und die Leseposition bleiben bei Live-Aktualisierungen erhalten.
+- Getrennte ZIP-Installationspakete für Linux x86-64 und Raspberry Pi ARM64 mit demselben Funktionsstand eingeführt.
+- Aktuelle ARM64-Bibliothek mit lokaler IEC-Bind-IP-Unterstützung übernommen und ARM64-Prüfungen in GitHub ergänzt.
+- ZIP-Pakete enthalten die TGZ für die Palette, deutsche Anleitung, Installationshelfer, Beispielflow, Changelog, Lizenz und Prüfsummen.
+
 ## 0.8.0 – GitHub-Struktur und Modularisierung
 
 - Modbus-Abfrage, MQTT-Verarbeitung, IEC-Anbindung und Datenpunkt-Veröffentlichung in eigenständige Laufzeitmodule getrennt.

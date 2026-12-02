@@ -19,4 +19,4 @@ Zugehörige native Quellen liegen unter `vendor/iec60870/source/`. Fremde Lizenz
 
 Die Hauptabhängigkeiten sind Express, modbus-serial und MQTT.js. Ihre Versionen und transitiven Abhängigkeiten sind in `package-lock.json` festgehalten. Bei einem gebündelten TGZ bleiben die Lizenzdateien der installierten Abhängigkeiten enthalten.
 
-Prettier und LinkeDOM dienen ausschließlich der Entwicklung und Prüfung. Sie werden nicht als Laufzeitabhängigkeiten in das Node-RED-Paket gebündelt.
+Prettier, LinkeDOM und die ZIP-Bibliothek fflate dienen ausschließlich der Entwicklung und Prüfung. Sie werden nicht als Laufzeitabhängigkeiten in das Node-RED-Paket gebündelt.

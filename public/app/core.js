@@ -9,7 +9,7 @@ let pointsByDevice = new Map(),
   deviceQuery = '',
   pointClipboard = null;
 const pointsForDevice = (id) => pointsByDevice.get(id) || [];
-let gatewayMeta = { version: '0.8.0', editorPath: null };
+let gatewayMeta = { version: 'unbekannt', editorPath: null };
 const uid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()

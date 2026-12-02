@@ -15,6 +15,7 @@ function updateDeviceSearch() {
   return GatewayDevices.updateSearch();
 }
 function render() {
+  const overviewState = page === 'overview' ? GatewayOverview.capture() : null;
   pointsByDevice = new Map();
   for (const p of config.points) {
     if (!pointsByDevice.has(p.device)) pointsByDevice.set(p.device, []);
@@ -46,6 +47,7 @@ function render() {
     network: GatewaySettings.network,
     settings: GatewaySettings.render,
   }[page]();
+  if (page === 'overview') GatewayOverview.restore(overviewState);
   document.querySelectorAll('[data-editor-link]').forEach((a) => {
     a.hidden = !gatewayMeta.editorPath;
     if (gatewayMeta.editorPath) a.href = gatewayMeta.editorPath;

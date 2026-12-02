@@ -1,0 +1,29 @@
+.changelog-history {
+  max-height: 420px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.changelog-release {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 15px;
+}
+.changelog-release summary {
+  cursor: pointer;
+  line-height: 1.6;
+}
+.changelog-release summary strong {
+  margin-right: 12px;
+}
+.changelog-release summary small {
+  margin-left: 12px;
+  color: var(--muted);
+}
+.changelog-release ul {
+  padding-left: 25px;
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+.changelog-release li + li {
+  margin-top: 6px;
+}
