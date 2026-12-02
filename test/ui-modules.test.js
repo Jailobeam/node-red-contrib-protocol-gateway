@@ -1,0 +1,71 @@
+'use strict';
+const test = require('node:test'),
+  assert = require('node:assert/strict');
+const { browser, fixture } = require('./helpers/browser-dom.cjs');
+test('modular browser editor saves nested typed message fields and previews a selected live point', async () => {
+  const app = await browser(fixture()),
+    { $, click, input } = app;
+  click('[data-nav="mqttFormats"]');
+  click('[data-mf-preset]');
+  assert($('#mqtt-format-dialog').open);
+  assert.equal(JSON.parse($('[data-mf-preview]').textContent).type, 'MeasureValue');
+  input('[data-mf-row="1"] [data-mf-path]', 'data.value');
+  input('[data-mf-row="0"] [data-mf-value]', 'SensorValue');
+  const preview = JSON.parse($('[data-mf-preview]').textContent);
+  assert.equal(preview.data.value, 21.268);
+  assert.equal(preview.type, 'SensorValue');
+  input('[data-mf-name]', 'Leitsystem JSON');
+  app.event($('#mqtt-format-editor'), 'submit');
+  assert(!$('#mqtt-format-dialog').open);
+  assert($('#view').textContent.includes('Leitsystem JSON'));
+  const formatId = app.evaluate('config.mqttFormats[0].id');
+  click('[data-nav="devices"]');
+  const details = $('.device-details');
+  details.open = true;
+  app.event(details, 'toggle');
+  click('[data-edit="points"]');
+  assert.equal($('[name="mqtt.format"]').value, 'json');
+  $('[name="mqtt.format"]').value = 'custom:' + formatId;
+  click('[data-message-preview]');
+  const message = JSON.parse($('.mf-payload').textContent);
+  assert.equal(message.data.value, 21.268);
+  assert.equal(message.timestamp, '2026-12-02T12:52:00.618+01:00');
+  assert.equal(message.unit, '°C');
+});
+test('modular point form synchronizes structured IOA and keeps the formula help connected', async () => {
+  const app = await browser(fixture()),
+    { $, click, input } = app;
+  click('[data-nav="devices"]');
+  const details = $('.device-details');
+  details.open = true;
+  app.event(details, 'toggle');
+  click('[data-edit="points"]');
+  assert.equal($('#ioa-high').value, '1');
+  assert.equal($('#ioa-middle').value, '2');
+  assert.equal($('#ioa-low').value, '3');
+  input('#ioa-high', '2');
+  assert.equal($('[name="output.ioa"]').value, '131587');
+  click('[data-formula-help]');
+  assert($('#formula-help').open);
+  click('[data-formula-example="0"]');
+  assert.equal($('[name="formula"]').value, '1-x');
+  app.event($('#form'), 'submit');
+  assert.equal(app.evaluate('config.points[0].output.ioa'), 131587);
+  assert.equal(app.evaluate('config.points[0].formula'), '1-x');
+});
+test('device deletion cancellation and cascade remain scoped after action-module extraction', async () => {
+  const c = fixture();
+  c.devices.push({ ...c.devices[0], id: 'other', name: 'Anderes Gerät' });
+  c.points.push({ ...structuredClone(c.points[0]), id: 'other-point', device: 'other' });
+  const app = await browser(c);
+  app.click('[data-nav="devices"]');
+  app.window.confirm = () => false;
+  app.click('[data-delete="devices"][data-id="d"]');
+  assert.equal(app.evaluate('config.devices.length'), 2);
+  assert.equal(app.evaluate('config.points.length'), 2);
+  app.window.confirm = () => true;
+  app.click('[data-delete="devices"][data-id="d"]');
+  assert.equal(app.evaluate('config.devices.length'), 1);
+  assert.equal(app.evaluate('config.points.length'), 1);
+  assert.equal(app.evaluate('config.points[0].device'), 'other');
+});

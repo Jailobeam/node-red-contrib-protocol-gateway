@@ -1,0 +1,73 @@
+{
+  "name": "node-red-contrib-protocol-gateway",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Modularer Node-RED-Protokollkonverter für Modbus TCP, MQTT und IEC 60870-5-104",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "node-red": {
+    "version": ">=5.0.0",
+    "nodes": {
+      "protocol-gateway": "nodes/gateway.js"
+    }
+  },
+  "files": [
+    "nodes/",
+    "public/",
+    "examples/",
+    "vendor/iec60870/",
+    "engine.js",
+    "event-log.js",
+    "config.js",
+    "modbus-plan.js",
+    "poll-scheduler.js",
+    "decode.js",
+    "gateway-auth.js",
+    "mqtt-client.js",
+    "iec.js",
+    "iec-worker.js",
+    "iec-native.js",
+    "iec-value.js",
+    "README.md",
+    "INSTALLATION.md",
+    "LICENSE",
+    "tools/build-native.sh",
+    "tools/patch-native.cjs",
+    "test/",
+    "src/",
+    "docs/",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-force-exit test/*.test.js",
+    "test:load": "node test/scale-load.cjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack": "node tools/pack.cjs"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "modbus-serial": "8.0.25",
+    "mqtt": "5.16.1"
+  },
+  "bundleDependencies": [
+    "express",
+    "modbus-serial",
+    "mqtt"
+  ],
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "linkedom": "0.18.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jailobeam/node-red-contrib-protocol-gateway.git"
+  },
+  "homepage": "https://github.com/Jailobeam/node-red-contrib-protocol-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/Jailobeam/node-red-contrib-protocol-gateway/issues"
+  }
+}

@@ -1,0 +1,101 @@
+/* 0.5.1: improve readability while retaining compact device rows. */
+.compact-card > .device-details > summary {
+  font-size: 14px;
+}
+.device-row-address {
+  font-size: 13px;
+}
+.device-row-address small {
+  font-size: 12px;
+}
+.device-row-count {
+  font-size: 13px;
+}
+.compact-card button {
+  font-size: 13px;
+}
+.compact-card .device-meta {
+  font-size: 12px;
+  line-height: 1.35;
+  min-height: 30px;
+}
+.compact-card .device-meta > button {
+  font-size: 12px;
+}
+.compact-card .device-error,
+.compact-card .device-points-empty {
+  font-size: 13px;
+}
+.device-filter input {
+  font-size: 14px;
+}
+#device-result-count,
+.device-filter button {
+  font-size: 13px;
+}
+.dense-points table {
+  font-size: 13px;
+  min-width: 850px;
+}
+.compact-card .dense-points th {
+  font-size: 12px;
+  height: 29px;
+  letter-spacing: 0;
+}
+.compact-card .dense-points td {
+  height: 32px;
+  line-height: 1.35;
+}
+.point-source,
+.point-unit {
+  font-size: 12px;
+}
+.point-topic,
+.point-iec {
+  font-size: 12px !important;
+}
+.point-value {
+  font-size: 14px;
+}
+.formula-mark {
+  font-size: 12px;
+}
+.log-controls > input,
+.log-controls > select {
+  font-size: 14px;
+}
+.log-controls .check,
+.log-controls #log-count {
+  font-size: 13px;
+}
+#log-results th {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#log-results td {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#log-results .event-time {
+  font-size: 13px !important;
+}
+#log-results .event-source small {
+  font-size: 12px;
+}
+#log-results .pill {
+  font-size: 12px;
+}
+.event-current {
+  font-size: 12px;
+}
+.log-pager button {
+  font-size: 13px;
+}
+.log-pager small {
+  font-size: 12px;
+}
+
+.compact-card .dense-points th:nth-child(5) {
+  white-space: normal;
+  line-height: 1.35;
+}

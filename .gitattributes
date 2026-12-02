@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.node binary
+*.a binary
+*.png binary
+*.jpg binary
+*.tgz binary
+*.lib binary

@@ -1,0 +1,99 @@
+.dense-points th:nth-child(6) {
+  width: 120px;
+}
+.dense-points table {
+  min-width: 920px;
+}
+.point-action-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.compact-card .point-actions button {
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  margin: 0;
+  font-size: 17px;
+  border-color: #dbe4e9;
+  background: white;
+}
+.compact-card .dense-points td {
+  height: 36px;
+}
+.profile-ioa {
+  padding: 8px;
+  gap: 8px;
+}
+.profile-ioa .ioa-hint {
+  font-size: 12px;
+}
+.formula-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.formula-field > button {
+  align-self: flex-start;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.formula-help-content {
+  padding: 16px 24px;
+  max-height: 68vh;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.formula-help-content h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.formula-help-content code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: #196957;
+}
+.formula-example {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+.formula-example small {
+  grid-column: 1/-1;
+  color: #637b87;
+  font-size: 12px;
+}
+.formula-example button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.formula-help-functions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+}
+.formula-help-functions p {
+  margin: 0;
+}
+.formula-help-functions small {
+  display: block;
+  color: #637b87;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .formula-help-functions {
+    grid-template-columns: 1fr;
+  }
+  .formula-example {
+    grid-template-columns: 1fr;
+  }
+  .formula-example button {
+    justify-self: start;
+  }
+}

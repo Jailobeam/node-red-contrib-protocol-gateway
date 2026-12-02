@@ -1,0 +1,40 @@
+[
+  {
+    "id": "pg-example-tab",
+    "type": "tab",
+    "label": "Protokoll-Konverter",
+    "info": "1. Gateway-Node öffnen und UI-Benutzer/Passwort setzen.\n2. Deploy.\n3. Den Link zur Weboberfläche im Node öffnen.\n4. Dort unter Sicherung & Hilfe die Gateway-Konfiguration importieren. MQTT-Passwörter auf dem Ziel neu eintragen."
+  },
+  {
+    "id": "pg-example-note",
+    "type": "comment",
+    "z": "pg-example-tab",
+    "name": "Gateway öffnen → UI-Zugangsdaten setzen → Deploy",
+    "x": 330,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "pg-example-node",
+    "type": "protocol-gateway",
+    "z": "pg-example-tab",
+    "name": "Modbus → MQTT / IEC-104-Server",
+    "x": 260,
+    "y": 150,
+    "wires": [["pg-example-debug"]]
+  },
+  {
+    "id": "pg-example-debug",
+    "type": "debug",
+    "z": "pg-example-tab",
+    "name": "Gateway-Messwerte",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "x": 570,
+    "y": 150,
+    "wires": []
+  }
+]

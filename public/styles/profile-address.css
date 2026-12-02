@@ -1,0 +1,14 @@
+.profile-bulk-address {
+  margin: 12px 0 0;
+}
+.profile-bulk-address legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.profile-bulk-address button {
+  grid-column: 1/-1;
+  justify-self: start;
+  padding: 7px 10px;
+  font-size: 13px;
+}

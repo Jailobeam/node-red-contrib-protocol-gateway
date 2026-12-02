@@ -1,0 +1,71 @@
+<script type="text/javascript">
+  RED.nodes.registerType('protocol-gateway', {
+    category: 'network',
+    color: '#34b6a1',
+    defaults: { name: { value: 'Protocol Gateway' } },
+    credentials: { username: { type: 'text' }, password: { type: 'password' } },
+    inputs: 0,
+    outputs: 1,
+    icon: 'bridge.svg',
+    label: function () {
+      return this.name || 'Protocol Gateway';
+    },
+    oneditprepare: function () {
+      $.getJSON('protocol-gateway/info', function (info) {
+        $('#protocol-gateway-ui-link').attr('href', info.uiPath).text(info.uiPath);
+      });
+    },
+  });
+</script>
+<script type="text/html" data-template-name="protocol-gateway">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label
+    ><input id="node-input-name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-username"><i class="fa fa-user"></i> UI-Benutzer</label
+    ><input id="node-input-username" autocomplete="username" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-password"><i class="fa fa-lock"></i> UI-Passwort</label
+    ><input type="password" id="node-input-password" autocomplete="new-password" />
+  </div>
+  <p>
+    Für die Weboberfläche Benutzername und ein Passwort mit mindestens 5 Zeichen hinterlegen. Die
+    Anmeldung wird von diesem Node verwaltet und benötigt keine eigene settings.js.
+  </p>
+  <p>
+    Nach dem Deploy Geräte, Datenpunkte und Profile konfigurieren:
+    <a id="protocol-gateway-ui-link" target="_blank" rel="noopener">Gateway-Weboberfläche</a>
+  </p>
+  <p>
+    Die Gateway-Daten bleiben im Node-RED-Benutzerverzeichnis unter
+    <code>protocol-gateway/gateway.json</code> erhalten. Zum Umziehen die Gateway-Konfiguration in
+    der Weboberfläche exportieren und auf dem Ziel importieren.
+  </p>
+</script>
+<script type="text/html" data-help-name="protocol-gateway">
+  <p>
+    Fragt Modbus-TCP-Geräte ab und verteilt Messwerte an MQTT und lokale IEC-104-Server. Geräte,
+    Register, Ausgangszuordnungen und Profile werden über die vom Node bereitgestellte Weboberfläche
+    verwaltet.
+  </p>
+  <p>
+    Installation des Pakets, Node in den Flow ziehen, UI-Zugangsdaten im Node setzen und deployen.
+    Ohne konfigurierte Zugangsdaten bleiben Gateway und Oberfläche gesperrt. Nur ein aktiver
+    Gateway-Node pro Instanz.
+  </p>
+  <p>
+    Die UI liegt unter <code>&lt;httpNodeRoot&gt;/gateway/</code>. Der Node verändert keine globalen
+    Node-RED-Einstellungen. Die Zugangsdaten werden als reguläre Node-RED-Credentials gespeichert.
+  </p>
+  <p>
+    Ausgang: <code>msg.topic</code> enthält den Datenpunktnamen, <code>msg.payload</code> den Wert,
+    <code>msg.gateway</code> ID, Qualität und Zeitstempel. Das Löschen oder Deaktivieren des Nodes
+    stoppt seine Protokollverbindungen.
+  </p>
+  <p>
+    Das Paket benötigt Node.js 22 oder neuer und Node-RED 4.1 oder neuer. Für IEC 104 muss die
+    mitgelieferte native Bibliothek zur Zielplattform passen; Linux x64 ist getestet.
+  </p>
+</script>

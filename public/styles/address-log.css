@@ -1,0 +1,123 @@
+.ioa-fields {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+  background: #f3f8f8;
+  border: 1px solid #dce8e7;
+  border-radius: 6px;
+}
+.ioa-fields .ioa-hint {
+  grid-column: 1/-1;
+  font-size: 11px;
+  color: #6a8189;
+  line-height: 1.5;
+}
+.compact-card .device-meta > button[data-paste-point] {
+  margin-left: 0;
+}
+.dense-points th:nth-child(6) {
+  width: 78px;
+}
+.compact-card .point-actions button {
+  width: 18px;
+  margin-right: 1px;
+  font-size: 14px;
+}
+.log-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.log-controls > input {
+  flex: 1;
+  min-width: 220px;
+}
+.log-controls > input,
+.log-controls > select {
+  border: 1px solid #ccd8df;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: white;
+  font-size: 12px;
+}
+.log-controls .check {
+  font-size: 11px;
+}
+.log-controls #log-count {
+  font-size: 11px;
+  color: #6e828c;
+}
+#log-results th {
+  padding: 9px 10px;
+}
+#log-results td {
+  padding: 8px 10px;
+  font-size: 11px;
+  vertical-align: top;
+}
+.event-time {
+  white-space: nowrap;
+  font-size: 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+.event-source {
+  max-width: 230px;
+  overflow-wrap: anywhere;
+}
+.event-source small {
+  font-size: 10px;
+  margin-top: 3px;
+}
+.event-message {
+  min-width: 190px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.event-active {
+  background: #fffcf8;
+}
+.event-current {
+  display: block;
+  color: #a75532;
+  font-size: 9px;
+  margin-top: 3px;
+}
+.log-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.log-pager button {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.log-pager small {
+  color: #7a8d97;
+  font-size: 10px;
+  margin-left: 8px;
+}
+@media (max-width: 760px) {
+  .ioa-fields {
+    gap: 7px;
+    padding: 8px;
+  }
+  .log-controls > input {
+    flex-basis: 100%;
+  }
+  .log-pager {
+    flex-wrap: wrap;
+  }
+  .log-pager small {
+    flex-basis: 100%;
+    margin: 4px 0;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

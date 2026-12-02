@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Protokoll-Konverter · Node-RED</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="./"
+        ><span class="logo">⇄</span><span>PROTOKOLL<small>Node-RED Gateway</small></span></a
+      >
+      <div class="nav-label">ARBEITSBEREICH</div>
+      <nav id="nav"></nav>
+      <div class="aside-foot">
+        <span class="dot"></span> Eigener Node-RED-Flow<a
+          data-editor-link
+          hidden
+          target="_blank"
+          rel="noopener"
+          >Flow-Editor öffnen ↗</a
+        ><span class="version" data-gateway-version>NODE-RED GATEWAY</span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <div>
+          <span class="eyebrow">MODBUS TCP / MQTT / IEC 60870-5-104</span>
+          <h1 id="title">Übersicht</h1>
+        </div>
+        <div class="header-actions">
+          <span id="dirty">Konfiguration geladen</span
+          ><button id="apply" class="primary">Änderungen aktivieren</button>
+        </div>
+      </header>
+      <main>
+        <div id="notice" role="status" hidden></div>
+        <div id="view"></div>
+      </main>
+      <footer>
+        <span>Konfiguration und Verarbeitung laufen in Node-RED.</span
+        ><span id="connection">Verbinde …</span>
+      </footer>
+    </div>
+    <dialog id="dialog">
+      <form id="form">
+        <div class="dialog-head">
+          <h2 id="dialog-title"></h2>
+          <button type="button" id="close" class="icon" aria-label="Schließen">×</button>
+        </div>
+        <div id="fields"></div>
+        <div id="form-error" role="alert"></div>
+        <div class="dialog-foot">
+          <button type="button" id="cancel">Abbrechen</button
+          ><button type="submit" class="primary">Übernehmen</button>
+        </div>
+      </form>
+    </dialog>
+    <input type="file" id="import-file" accept="application/json" hidden />
+    <script src="iec-types.js"></script>
+    <script src="app/core.js"></script>
+    <script src="topics.js"></script>
+    <script src="device-search.js"></script>
+    <script src="iec-address.js"></script>
+    <script src="point-copy.js"></script>
+    <script src="formula.js"></script>
+    <script src="modbus-formats.js"></script>
+    <script src="profiles.js"></script>
+    <script src="mqtt-formats.js"></script>
+    <script src="mqtt-format-ui.js"></script>
+    <script src="profile-ui.js"></script>
+    <script src="log-ui.js"></script>
+    <script src="formula-help.js"></script>
+    <script src="app/views/overview.js"></script>
+    <script src="app/views/devices.js"></script>
+    <script src="app/views/connections.js"></script>
+    <script src="app/views/settings.js"></script>
+    <script src="app/forms.js"></script>
+    <script src="app/shell.js"></script>
+    <script src="app/actions.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

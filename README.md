@@ -1,0 +1,108 @@
+# Protokoll-Gateway für Node-RED 5
+
+**Modbus TCP einlesen, Messwerte aufbereiten und über MQTT sowie IEC 60870-5-104 bereitstellen – mit einer deutschen Weboberfläche.**
+
+Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Geräte, Register, Umrechnungen, MQTT-Nachrichtenformate und IEC-Adressen werden direkt im Browser eingerichtet. Der Gateway-Node bleibt Teil eines normalen Node-RED-Flows.
+
+```mermaid
+flowchart LR
+  Geräte[Modbus-TCP-Geräte] --> Abfrage[Parallele Geräteabfrage]
+  Abfrage --> Aufbereitung[Datentyp · Skalierung · Formel · Rundung]
+  Aufbereitung --> MQTT[MQTT-Broker]
+  Aufbereitung --> IEC[IEC-104-Server]
+  Aufbereitung --> Flow[Node-RED-Ausgang]
+  IEC --> Leitsystem[Leitsystem als IEC-104-Client]
+```
+
+## Was das Gateway kann
+
+- **Modbus TCP:** Geräte und Datenpunkte verwalten, zusammenhängende Register bündeln und bis zu 32 Geräte gleichzeitig abfragen. Die erste Abfrage beginnt sofort; spätere Abfragen bleiben zur Lastverteilung versetzt.
+- **Datentypen:** Signed/Unsigned 8, 16, 32 und 64 Bit, Float, Double, String- und Hex-Formate sowie gängige Byte- und Registerreihenfolgen. Große 64-Bit-Ganzzahlen können zifferngenau als String ausgegeben werden.
+- **Umrechnung:** Faktor, Offset, Formeln und einstellbare Nachkommastellen. Zum Beispiel `1-x` für einen invertierten Status oder `clamp(map(x, 4000, 20000, 0, 100), 0, 100)` für Prozentwerte.
+- **MQTT:** Präfix je Gerät, Topic je Datenpunkt, QoS und Retain. Eigene JSON-Nachrichtenformate lassen sich grafisch erstellen und unmittelbar in einer Vorschau prüfen.
+- **IEC 104:** Messwerte als Server bereitstellen. ASDU/Stationsadresse und IOA sind getrennt konfigurierbar; die IOA lässt sich als Zahl oder als High/Middle/Low bearbeiten.
+- **Geräteprofile:** Gerätevorlagen speichern, mit anderen IP-Adressen laden und Adressteile gemeinsam ändern. Datenpunkte können kopiert und als neue Punkte gespeichert werden.
+- **Diagnose:** Verbindungsstatus als Datenpunkt sowie ein durchsuchbares Fehler- und Ereignisprotokoll mit Wiederholungszähler und aktiven Störungen.
+- **Konfiguration:** JSON-Export und -Import, einschließlich älterer Exportdateien. Laufende Änderungen werden erst mit „Änderungen aktivieren“ übernommen.
+
+Die Konfiguration erlaubt bis zu **10.000 Datenpunkte und 1.000 Geräte**. Ein Lasttest mit 500 simulierten Geräten und 10.000 Werten ist vorhanden. Die erreichbare Abfragegeschwindigkeit hängt von den Geräten, dem Netzwerk, dem Registerplan und der eingesetzten Hardware ab.
+
+## Voraussetzungen
+
+| Bestandteil                  | Voraussetzung                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Node-RED                     | Version 5 oder neuer                                                                    |
+| Node.js                      | Mindestens 22.9                                                                         |
+| Reguläres Installationspaket | Linux x64 mit glibc                                                                     |
+| Raspberry Pi                 | Separater ARM64-Sonderbuild auf Basis 0.7.0; Raspberry Pi OS Bookworm 64 Bit oder neuer |
+
+Die native IEC-Bibliothek enthält eine lokale IPv4-Bindung. Für andere Plattformen genügt es deshalb nicht, eine vorhandene Binärdatei umzubenennen. Hinweise zu Quellen und nativen Builds stehen in [Drittanbieter und Lizenzen](THIRD_PARTY_NOTICES.md).
+
+## Installation
+
+1. Das passende `.tgz`-Installationspaket herunterladen.
+2. Im Node-RED-Editor **Menü → Palette verwalten → Installieren → Upload** öffnen und die TGZ-Datei auswählen.
+3. Bei einem Update den vorhandenen Node-RED-Dienst neu starten.
+4. Bei einer Erstinstallation [den Beispielflow](examples/Gateway.json) importieren, die Zugangsdaten im Gateway-Node setzen und **Deploy** wählen.
+5. Den Link im Gateway-Node öffnen. Standardmäßig liegt die Oberfläche unter `http://HOST:1880/gateway/`. Ein eigener `httpNodeRoot` wird berücksichtigt.
+
+Der bisherige Gateway-Node und die vorhandene Konfiguration bleiben bei einem Paket-Update bestehen. Es darf nur ein aktiver Gateway-Node pro Node-RED-Instanz laufen.
+
+Weitere Wege, Updates und die Übernahme bestehender Konfigurationen beschreibt [die Installationsanleitung](INSTALLATION.md).
+
+## Ein Beispiel: MQTT im gewünschten JSON-Format
+
+Unter **MQTT-Nachrichtenformate** eine Vorlage öffnen oder ein eigenes Format anlegen. Pro Feld lassen sich Name, Datenquelle und gegebenenfalls ein fester Wert bestimmen. Die Vorschau verwendet Beispieldaten oder einen vorhandenen Datenpunkt.
+
+Die eingebaute Vorlage **MeasureValue** erzeugt beispielsweise:
+
+```json
+{
+  "type": "MeasureValue",
+  "value": 21.268,
+  "timestamp": "2026-12-02T12:52:00.618+01:00",
+  "unit": "°C"
+}
+```
+
+Das Format wird im Datenpunkt unter **MQTT → Nachrichtenformat** ausgewählt. `value` kommt aus dem aufbereiteten Messwert, `unit` aus dem Datenpunkt. Das Ändern der Einheit allein rechnet den Wert nicht um. Die Vorlage verwendet `Europe/Berlin` einschließlich Sommer- und Winterzeit und überspringt ungültige Messwerte.
+
+## Entwicklung
+
+```sh
+npm ci
+npm test
+npm run format:check
+npm run pack
+```
+
+Das erzeugte Node-RED-Paket liegt danach im Ordner `release/`. Laufzeitabhängigkeiten werden beim Packen gebündelt. Für das reguläre Linux-x64-Paket ist die native Bibliothek bereits enthalten.
+
+Die Anwendung benötigt keinen Frontend-Bundler. Browsermodule und Stylesheets werden getrennt geladen; `public/app.js` startet die Oberfläche. Änderungen gehören in das passende Fachmodul, nicht in eine zentrale Sammeldatei.
+
+```text
+nodes/                  Node-RED-Node und HTTP-Schnittstellen
+src/runtime/            Modbus-, MQTT-, IEC- und Datenpunkt-Laufzeit
+public/app/             Oberfläche: gemeinsamer Kontext, Ansichten, Formulare, Aktionen
+public/styles/          Getrennte Styles für Geräte, Profile, Formulare und MQTT
+public/*-ui.js          Fachmodule für Profile, Protokoll und Nachrichtenformate
+public/*.js             Wiederverwendbare Formeln, Adressen und Formatlogik
+test/                   Protokoll-, Kompatibilitäts- und Oberflächentests
+vendor/iec60870/         Native Bibliothek, Lizenzhinweise und zugehörige Quellen
+docs/                   Architektur, Bedienung und Entwicklung
+.github/workflows/      Automatische Prüfungen und Paketbau
+```
+
+Der Einstieg für Änderungen ist [die Architekturübersicht](docs/ARCHITEKTUR.md). Hinweise zu Tests und Pull Requests stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Grenzen
+
+Der Gateway liest Modbus-Werte und sendet Messungen beziehungsweise Statusmeldungen. Modbus-Schreibzugriffe und die Umsetzung von IEC-Steuerbefehlen sind bisher nicht eingerichtet. Die Oberfläche konfiguriert keine Betriebssystem-IP-Adressen, Firewall oder Routingregeln.
+
+Das Ereignisprotokoll hält höchstens 2.000 historische Einträge; identische aktive Fehler werden zusammengefasst. Konfigurationen und Betriebsdaten gehören in das Node-RED-`userDir`, nicht ins Quellcode-Repository.
+
+## Lizenz und Versionsgeschichte
+
+Der eigene Projektcode steht unter **GPL-3.0-only**. Nutzung und Änderungen sind auch kommerziell möglich; bei Weitergabe gelten die GPL-Bedingungen. Der vollständige Text steht in [LICENSE](LICENSE). Abhängigkeiten behalten ihre jeweiligen Lizenzen; insbesondere sind die Hinweise zur nativen IEC-Bibliothek zu beachten.
+
+Das [Changelog](CHANGELOG.md) beginnt mit der ersten belegten Paketversion **0.2.1**. Die älteren Einträge wurden aus erhaltenen Paketen und Entwicklungsnachweisen rekonstruiert. Nicht belegte Versionsnummern und ursprüngliche Git-Commits werden nicht nachträglich erfunden.

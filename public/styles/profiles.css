@@ -1,0 +1,137 @@
+.profile-card {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.profile-details > summary {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.3fr) minmax(100px, 1fr) 75px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+.profile-details > summary::-webkit-details-marker {
+  display: none;
+}
+.profile-row-name {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-row-name::before {
+  content: '▸';
+  display: inline-block;
+  width: 17px;
+  color: #63837e;
+}
+.profile-details[open] .profile-row-name::before {
+  content: '▾';
+}
+.profile-row-prefix {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #637b87;
+}
+.profile-row-count {
+  font-size: 13px;
+  color: #6b808b;
+  white-space: nowrap;
+}
+.profile-row-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.profile-card .device-meta {
+  padding: 4px 8px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  gap: 4px 14px;
+}
+.profile-card .profile-description {
+  max-width: 100%;
+  white-space: normal;
+}
+.profile-points {
+  padding: 0 8px 8px;
+}
+.profile-points th:nth-child(1) {
+  width: 20%;
+}
+.profile-points th:nth-child(2) {
+  width: 11%;
+}
+.profile-points th:nth-child(3) {
+  width: 26%;
+}
+.profile-points th:nth-child(4) {
+  width: 25%;
+}
+.profile-points th:nth-child(5) {
+  width: 18%;
+}
+.profile-format {
+  font-size: 12px;
+  color: #637b87;
+}
+.profile-point {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.profile-point h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.profile-point .sub {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.profile-point .grid {
+  gap: 8px 12px;
+}
+.profile-point .field {
+  font-size: 12px;
+  gap: 4px;
+}
+.profile-point .field input {
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.profile-preview {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .profile-details > summary {
+    grid-template-columns: minmax(140px, 1fr) minmax(100px, 1fr) 75px;
+  }
+  .profile-row-actions {
+    grid-column: 1/-1;
+    justify-content: flex-start;
+    padding-left: 17px;
+  }
+}
+@media (max-width: 760px) {
+  .profile-details > summary {
+    gap: 8px;
+    padding: 8px;
+  }
+  .profile-row-actions {
+    padding-left: 0;
+    flex-wrap: wrap;
+  }
+  .profile-point {
+    padding: 10px;
+  }
+}

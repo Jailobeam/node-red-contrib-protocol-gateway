@@ -1,0 +1,20 @@
+# Bundled IEC 60870 native binding
+
+Based on `ih-lib60870-node` 1.0.79 by Amigo909090.
+
+- npm integrity: `sha512-Qkeg9dpawvYC5FWOyVWAkPGYlrFvNDuL3bdYhtxSuViK4b1wq3bieiJI9tn3nE6WVdOuW704iAJEheXHSled/A==`
+- upstream commit: `252ac7e7e6e194610378a04a0c54bf04e0eb3fb7`
+- source: https://github.com/Amigo909090/ih-lib60870-node/tree/252ac7e7e6e194610378a04a0c54bf04e0eb3fb7
+- upstream npm metadata declares MIT for the wrapper. The upstream package does not include a separate MIT license text.
+- the included lib60870 native components carry GPLv3 terms; see the original headers in upstream `lib/src` and https://github.com/mz-automation/lib60870.
+
+The Linux x64 binding is rebuilt for this gateway with a small local-address
+extension: `IEC104Server.start({ip: ...})` calls `CS104_Slave_setLocalAddress`.
+It also reports the actual listener-running state and exposes
+`gatewayLocalAddressSupport`. Other bundled upstream platform builds are
+unchanged and do not expose this extension. Explicit IEC bind addresses are
+rejected on such builds rather than silently listening on every interface.
+
+Reproduction: `tools/build-native.sh` and `tools/patch-native.cjs` in the project
+source. These tools are build-time only; installation and normal operation do
+not need Python or a compiler. The native sources are not an additional service.

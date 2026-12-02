@@ -1,0 +1,22 @@
+# Prüfstand der GitHub-Fassung
+
+Stand: 2. Dezember 2026, Version 0.8.0.
+
+## Ausgeführt
+
+- 48 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich aller unterstützten IEC-Meldetypen, Adressierung, Ausfall und Wiederherstellung.
+- Import älterer Konfigurationen, Geräteprofile, Formeln, Datentypen und MQTT-Nachrichtenformate geprüft.
+- Zusätzliche DOM-Tests für die modulare Oberfläche: Nachrichteneditor mit Vorschau, strukturierte IOA, Formelhilfe sowie Abbruch und Bestätigung beim kaskadierenden Löschen.
+- Formatierung mit der im Lockfile festgehaltenen Prettier-Version geprüft.
+- TGZ gebaut und offline in ein getrenntes Node-RED-userDir installiert.
+- Genau dieses Paket unter Node-RED 5 gestartet: Version 0.8.0, aktiver Gateway und laufender IEC-Prozess bestätigt.
+- Alle 22 eingebundenen Browser-Skripte und acht importierten Stylesheets über die authentifizierte HTTP-Schnittstelle erfolgreich abgerufen.
+
+## Grenzen der Nachweise
+
+Die DOM-Tests prüfen die Bedienlogik, nicht die visuelle Darstellung in einem echten Browser. Der bestehende Lasttest arbeitet mit simulierten TCP-Geräten und ist keine Zusage für Feldgeräte oder eine bestimmte Hardware.
+
+Die GitHub-Prüfung für Node.js 22 und 24 ist als Workflow eingerichtet. Ein GitHub-Lauf kann erst nach dem Hochladen des Repositorys stattfinden und wird nicht als bereits ausgeführt ausgegeben.
+
+Die produktiven Instanzen wurden für diesen Strukturumbau nicht aktualisiert. Der frühere ARM64-Sonderbuild bleibt ein gesonderter Stand auf Basis von 0.7.0; die aktuelle GitHub-Fassung wurde hier als reguläres Linux-x64-Paket geprüft.
