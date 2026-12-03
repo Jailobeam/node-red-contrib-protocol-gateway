@@ -70,11 +70,9 @@ const GatewayForms = (() => {
       '<div class="ioa-hint">IOA = High × 65536 + Middle × 256 + Low. Beide Darstellungen aktualisieren sich gegenseitig. Die ASDU-/Stationsadresse ist davon unabhängig.</div></div>';
     return (
       select(prefix + '.connection', 'IEC-104-Server', r.connection, choices(config.iec)) +
-      field(
+      GatewayCaFields.render(
         prefix + '.ca',
-        'ASDU / Stationsadresse (CA)',
         r.ca,
-        'number',
         'Gemeinsame Stationsadresse; getrennt von der IOA.',
       ) +
       field(prefix + '.ioa', 'IOA unstrukturiert (0–16777215)', r.ioa, 'number') +
@@ -116,6 +114,7 @@ const GatewayForms = (() => {
   function checkIoaForm() {
     const f = $('#form');
     if (!f.elements['output.enabled']?.checked) return;
+    GatewayCaFields.validate(f);
     const numeric = f.elements['output.ioa'];
     const joined = GatewayIecAddress.join(
       ...['high', 'middle', 'low'].map((k) => $('#ioa-' + k).value),
@@ -417,6 +416,7 @@ const GatewayForms = (() => {
     if (editing?.profileAction) ProfileUI.preview(event);
     else {
       syncIoaInput(event.target);
+      GatewayCaFields.sync(event.target);
       updateTopicPreview();
     }
   });

@@ -15,7 +15,7 @@ async function until(fn) {
   }
   throw Error('IEC structured-address timeout');
 }
-test('structured IOA 1/2/3 is sent as IOA 66051 with separate ASDU 12 in real IEC-104 telegrams', async () => {
+test('structured IOA 1/2/3 is sent as IOA 66051 with separate ASDU Region 12 / Station 34 in real IEC-104 telegrams', async () => {
   const reserve = net.createServer();
   await new Promise((r) => reserve.listen(0, '127.0.0.1', r));
   const port = reserve.address().port;
@@ -53,7 +53,7 @@ test('structured IOA 1/2/3 is sent as IOA 66051 with separate ASDU 12 in real IE
           output: {
             enabled: true,
             connection: 's',
-            ca: 12,
+            ca: Address.joinCa(12, 34),
             ioa: Address.join(1, 2, 3),
             type: 'M_SP_NA_1',
           },
@@ -77,11 +77,12 @@ test('structured IOA 1/2/3 is sent as IOA 66051 with separate ASDU 12 in real IE
     await new Promise((r) => client.once('connect', r));
     client.write(Buffer.from([0x68, 4, 7, 0, 0, 0]));
     await until(() => frames.some((f) => f[2] === 0x0b));
-    const interrogation = Buffer.from([0x68, 14, 0, 0, 0, 0, 100, 1, 6, 0, 12, 0, 0, 0, 0, 20]);
+    const interrogation = Buffer.from([0x68, 14, 0, 0, 0, 0, 100, 1, 6, 0, 34, 12, 0, 0, 0, 20]);
     client.write(interrogation);
     await until(() => frames.some((f) => f.length >= 16 && f[6] === 1 && f[8] === 20));
     const frame = frames.find((f) => f.length >= 16 && f[6] === 1 && f[8] === 20);
-    assert.equal(frame.readUInt16LE(10), 12);
+    assert.equal(frame.readUInt16LE(10), 3106);
+    assert.deepEqual([...frame.subarray(10, 12)], [34, 12]);
     assert.equal(frame.readUIntLE(12, 3), 66051);
     assert.deepEqual([...frame.subarray(12, 15)], [3, 2, 1]);
   } finally {

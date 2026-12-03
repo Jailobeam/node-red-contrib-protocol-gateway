@@ -71,7 +71,9 @@ const ProfileUI = (() => {
                 ' / ' +
                 point.output.ioa +
                 ' · T' +
-                (typeInfo[point.output.type]?.id || point.output.type)
+                (typeInfo[point.output.type]?.id || point.output.type) +
+                ' · Region/Station ' +
+                Object.values(GatewayIecAddress.splitCa(point.output.ca)).join('/')
               : '—',
             topic = point.mqtt.enabled ? point.mqtt.topic || point.name : '—';
           return (
@@ -210,6 +212,7 @@ const ProfileUI = (() => {
               check('pointIec-' + i, 'IEC 104 verwenden', p.output.enabled) +
               '</div>') +
           field('pointTopic-' + i, 'Topic / Suffix', p.mqtt.topic) +
+          GatewayCaFields.render('pointCa-' + i, p.output.ca) +
           addressFields(p, i, p.output.enabled ? offset : 0) +
           '</div><div class="profile-preview"><span>MQTT: <code data-topic-preview="' +
           i +
@@ -251,6 +254,7 @@ const ProfileUI = (() => {
     }
   }
   function checkAddresses() {
+    GatewayCaFields.validate();
     editing.profile.points.forEach((p, i) => {
       const enabled =
         editing.profileAction === 'load'
@@ -283,8 +287,7 @@ const ProfileUI = (() => {
   function load(profile) {
     const d = profile.device,
       first = profile.points.find((p) => p.output.enabled),
-      connection = first ? config.iec[0]?.id || '' : '',
-      ca = first?.output.ca || 1;
+      connection = first ? config.iec[0]?.id || '' : '';
     const broker = profile.points.some((p) => p.mqtt.enabled) ? config.brokers[0]?.id || '' : '';
     dialog(
       'load',
@@ -309,13 +312,6 @@ const ProfileUI = (() => {
         ) +
         '</div></section><section class="form-section"><h3>IEC 104 für das neue Gerät</h3><div class="grid">' +
         select('loadIec', 'IEC-104-Server', connection, listOptions(config.iec)) +
-        field(
-          'loadCa',
-          'ASDU / Stationsadresse (CA)',
-          ca,
-          'number',
-          'Gilt für alle IEC-Datenpunkte dieses neuen Geräts.',
-        ) +
         '</div>' +
         bulkAddressFields() +
         '</section><section class="form-section"><h3>Datenpunkte und Vorschau</h3>' +
@@ -326,7 +322,13 @@ const ProfileUI = (() => {
   }
   function bulkAddressFields() {
     return (
-      '<fieldset class="ioa-fields profile-bulk-address"><legend>IOA-Teile für alle Datenpunkte setzen</legend>' +
+      '<fieldset class="ioa-fields profile-bulk-address"><legend>ASDU / IOA für alle IEC-Datenpunkte</legend>' +
+      GatewayCaFields.render(
+        'loadCa',
+        '',
+        'Optional: Nur ausgefüllte Teile werden übernommen. Leere Teile bleiben je Datenpunkt unverändert.',
+        { partial: true },
+      ) +
       ['high', 'middle', 'low']
         .map(
           (k) =>
@@ -337,13 +339,19 @@ const ProfileUI = (() => {
             '" min="0" max="255" step="1" placeholder="unverändert"></label>',
         )
         .join('') +
-      '<small class="ioa-hint">Nur die ausgefüllten Teile werden ersetzt. Leer = je Datenpunkt unverändert. Beispiel: nur High setzen, Middle und Low behalten.</small><button type="button" class="primary" data-profile-apply-address>Auf alle IEC-Datenpunkte anwenden</button><span class="ioa-hint" id="profile-bulk-result" role="status"></span></fieldset>'
+      '<small class="ioa-hint">Nur die ausgefüllten Teile werden ersetzt. Leer = je Datenpunkt unverändert. Beispiel: nur High setzen, Middle und Low behalten.</small><button type="button" class="primary" data-profile-apply-address>ASDU / IOA übernehmen</button><span class="ioa-hint" id="profile-bulk-result" role="status"></span></fieldset>'
+    );
+  }
+  function bulkFilled() {
+    return [...document.querySelectorAll('[data-ca-name="loadCa"] input, [name^="bulk-"]')].some(
+      (input) => input.value !== '',
     );
   }
   function applyBulkAddress() {
     try {
       if (!val('loadIec')) throw Error('Zuerst einen IEC-104-Server auswählen');
-      const parts = {};
+      const parts = {},
+        caParts = {};
       for (const k of ['high', 'middle', 'low']) {
         const raw = val('bulk-' + k);
         if (raw !== '') {
@@ -353,37 +361,63 @@ const ProfileUI = (() => {
           parts[k] = value;
         }
       }
-      if (!Object.keys(parts).length)
-        throw Error('Mindestens einen IOA-Teil ausfüllen; leere Teile bleiben unverändert');
+      const group = document.querySelector('[data-ca-name="loadCa"]');
+      for (const k of ['region', 'station']) {
+        const raw = group.querySelector('[data-ca-part="' + k + '"]').value;
+        if (raw !== '') {
+          const value = Number(raw);
+          if (!Number.isInteger(value) || value < 0 || value > 255)
+            throw Error('Region / Station: ganze Zahlen von 0 bis 255');
+          caParts[k] = value;
+        }
+      }
+      if (val('loadCa') !== '') {
+        const ca = Number(val('loadCa'));
+        if (!Number.isInteger(ca) || ca < 1 || ca > 65534)
+          throw Error('ASDU: ganze Zahl von 1 bis 65534');
+        Object.assign(caParts, GatewayIecAddress.splitCa(ca));
+      }
+      if (!Object.keys(parts).length && !Object.keys(caParts).length)
+        throw Error(
+          'Mindestens einen ASDU- oder IOA-Teil ausfüllen; leere Teile bleiben unverändert',
+        );
       const values = editing.profile.points.map((p, i) => {
         if (!p.output.enabled) return null;
-        const old = GatewayIecAddress.split(get('pointIoa-' + i).value),
-          next = { ...old, ...parts };
-        return GatewayIecAddress.join(next.high, next.middle, next.low);
+        const ioa = { ...GatewayIecAddress.split(get('pointIoa-' + i).value), ...parts };
+        const ca = { ...GatewayIecAddress.splitCa(get('pointCa-' + i).value), ...caParts };
+        const value = GatewayIecAddress.joinCa(ca.region, ca.station);
+        if (value < 1 || value > 65534)
+          throw Error(p.name + ': ASDU muss zwischen 1 und 65534 liegen');
+        return { ca: value, ioa: GatewayIecAddress.join(ioa.high, ioa.middle, ioa.low) };
       });
       values.forEach((value, i) => {
-        if (value !== null) setAddress(i, value);
+        if (!value) return;
+        setAddress(i, value.ioa);
+        get('pointCa-' + i).value = value.ca;
+        GatewayCaFields.sync(get('pointCa-' + i));
       });
       preview();
       $('#form-error').textContent = '';
       $('#profile-bulk-result').textContent =
-        values.filter((v) => v !== null).length +
-        ' IOAs angepasst. ASDU: ' +
-        val('loadCa') +
-        '. Endgültige Adressen stehen unten.';
+        values.filter(Boolean).length +
+        ' Datenpunkte: ASDU / IOA übernommen. Leere Teile bleiben unverändert.';
+      return true;
     } catch (e) {
       $('#form-error').textContent = e.message;
+      return false;
     }
   }
   function preview(event) {
     syncAddress(event?.target);
+    GatewayCaFields.sync(event?.target);
     if (!editing?.profileAction) return;
     const profile = editing.profile;
     if (!profile) return;
     const ca = get('loadCa');
     if (ca) {
+      GatewayCaFields.enabled('loadCa', !!val('loadIec'));
       ca.disabled = !val('loadIec');
-      ca.required = !!val('loadIec');
+      ca.required = false;
       ca.min = '1';
       ca.max = '65534';
       ca.step = '1';
@@ -397,6 +431,7 @@ const ProfileUI = (() => {
         el.disabled = !on;
         el.required = !!on;
       }
+      GatewayCaFields.enabled('pointCa-' + i, on);
     });
     document.querySelectorAll('[data-topic-preview]').forEach((el) => {
       const i = Number(el.dataset.topicPreview);
@@ -416,7 +451,9 @@ const ProfileUI = (() => {
           : get('pointIec-' + i)?.checked;
       el.textContent = on
         ? 'ASDU ' +
-          (editing.profileAction === 'load' ? number('loadCa') : profile.points[i].output.ca) +
+          number('pointCa-' + i) +
+          ' · Region/Station ' +
+          Object.values(GatewayIecAddress.splitCa(number('pointCa-' + i))).join('/') +
           ' · IOA ' +
           number('pointIoa-' + i) +
           ' · H/M/L ' +
@@ -444,6 +481,7 @@ const ProfileUI = (() => {
   function submit() {
     try {
       const action = editing.profileAction;
+      if (action === 'load' && val('loadIec') && bulkFilled() && !applyBulkAddress()) return;
       if (action === 'load' || action === 'edit') checkAddresses();
       if (action === 'create') {
         if (!val('profileName').trim()) throw Error('Profilname fehlt');
@@ -471,6 +509,7 @@ const ProfileUI = (() => {
           p.mqtt.topic = val('pointTopic-' + i);
           p.mqtt.enabled = get('pointMqtt-' + i).checked;
           p.output.ioa = number('pointIoa-' + i);
+          if (get('pointIec-' + i).checked) p.output.ca = number('pointCa-' + i);
           p.output.enabled = get('pointIec-' + i).checked;
         });
         config.profiles = config.profiles.map((p) => (p.id === profile.id ? profile : p));
@@ -490,7 +529,7 @@ const ProfileUI = (() => {
             enabled: get('newEnabled').checked,
             broker: val('loadBroker'),
             connection: val('loadIec'),
-            ca: number('loadCa'),
+            cas: p.points.map((_, i) => number('pointCa-' + i)),
             ioaOffset: 0,
             topicPrefix: val('profilePrefix'),
             topics: p.points.map((_, i) => val('pointTopic-' + i)),

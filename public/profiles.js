@@ -131,7 +131,7 @@
       p.mqtt.enabled = !!p.mqtt.enabled && !!options.broker;
       p.output.connection = options.connection || '';
       p.output.enabled = !!p.output.enabled && !!options.connection;
-      p.output.ca = options.ca;
+      p.output.ca = options.cas?.[index] ?? options.ca ?? p.output.ca;
       p.output.ioa = (options.ioas?.[index] ?? p.output.ioa) + options.ioaOffset;
       if (
         p.mqtt.enabled &&

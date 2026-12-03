@@ -8,13 +8,24 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+### 0.9.2 – Strukturierte ASDU-Adressen und gemeinsame Profilübernahme
+
+- ASDU/CASDU als Zahl sowie Region (High-Byte) und Station (Low-Byte) bearbeiten; beide Darstellungen sofort gegenseitig umrechnen: ASDU = Region × 256 + Station.
+- Strukturierte ASDU-Eingabe im Datenpunktdialog, beim Bearbeiten von Profil-Datenpunkten und beim Laden neuer Geräte aus Profilen ergänzt.
+- Profilvorschau und Profilübersicht zeigen neben der numerischen ASDU auch Region/Station; die bestehende IOA-Darstellung mit High/Middle/Low bleibt erhalten.
+- Gemeinsamer Button „ASDU / IOA übernehmen“ wendet alle ausgefüllten Adressteile an: nur ASDU, nur IOA oder beide zusammen. Leere Teile behalten ihre Werte je Datenpunkt.
+- Unterschiedliche ASDU-Adressen innerhalb eines Profils beim Laden erhalten, solange sie nicht ausdrücklich ersetzt werden. Einzelne Regions- oder Stations-Bytes können gemeinsam geändert werden, ohne den anderen Teil zu überschreiben.
+- Bisheriges Konfigurationsformat beibehalten: Gespeichert wird weiterhin nur die numerische ASDU/CA. Alte Konfigurationen und Exporte bleiben importierbar.
+- Umrechnung, Eingabeprüfung und kombinierte Übernahme mit Oberflächentests sowie tatsächlichen IEC-104-Telegrammen geprüft.
+- Release-Beschreibungen automatisch aus dem Changelog der jeweiligen Version erzeugen; auf GitHub bleiben die aktuelle Version und zwei Vorgänger mit ihren Installationspaketen erhalten.
+
+<details>
+<summary>Ältere Versionen anzeigen</summary>
+
 ### 0.9.1 – Status nach der Update-Prüfung
 
 - Nach erfolgreicher Online-Prüfung einen eindeutigen Abschlussstatus anzeigen; widersprüchliche Meldung „Noch kein Update geprüft“ entfernt.
 - Oberflächentest für die abgeschlossene Update-Prüfung ergänzt.
-
-<details>
-<summary>Ältere Versionen anzeigen</summary>
 
 ### 0.9.0 – Updates über die Weboberfläche
 

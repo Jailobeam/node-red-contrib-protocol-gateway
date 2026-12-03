@@ -54,5 +54,11 @@ function render() {
   });
   document
     .querySelectorAll('[data-gateway-version]')
-    .forEach((el) => (el.textContent = 'VERSION ' + gatewayMeta.version + ' · NODE-RED'));
+    .forEach(
+      (el) =>
+        (el.textContent =
+          'VERSION ' +
+          gatewayMeta.version +
+          (gatewayMeta.unreleased ? ' · UNVERÖFFENTLICHT' : ' · NODE-RED')),
+    );
 }

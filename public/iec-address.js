@@ -25,5 +25,12 @@
     const ioa = integer(value, 16777215, 'IOA');
     return { high: Math.floor(ioa / 65536), middle: Math.floor(ioa / 256) % 256, low: ioa % 256 };
   }
-  return { join, split };
+  function joinCa(region, station) {
+    return integer(region, 255, 'Region') * 256 + integer(station, 255, 'Station');
+  }
+  function splitCa(value) {
+    const ca = integer(value, 65535, 'ASDU');
+    return { region: Math.floor(ca / 256), station: ca % 256 };
+  }
+  return { join, split, joinCa, splitCa };
 });

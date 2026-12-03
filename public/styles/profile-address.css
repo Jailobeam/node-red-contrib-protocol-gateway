@@ -1,10 +1,38 @@
 .profile-bulk-address {
   margin: 12px 0 0;
 }
+.ca-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f7fafb;
+}
+.ca-fields .field {
+  font-size: 13px;
+}
+.ca-hint {
+  grid-column: 1/-1;
+  color: #637b87;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .ca-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ca-fields > .field:first-child {
+    grid-column: 1/-1;
+  }
+}
 .profile-bulk-address legend {
   padding: 0 6px;
   font-size: 13px;
   font-weight: 600;
+}
+.profile-bulk-address > .ca-fields {
+  grid-column: 1/-1;
 }
 .profile-bulk-address button {
   grid-column: 1/-1;

@@ -1,5 +1,8 @@
 # Entwicklungshinweise
 
+- Änderungen lokal entwickeln und prüfen. Bereitstellung auf Testsystemen und Veröffentlichungen nur nach Freigabe. Vor einer Veröffentlichung sämtliche Änderungen im Changelog zusammenfassen.
+- Versionsnummern bis zur Veröffentlichungsfreigabe unverändert lassen. Änderungen in `docs/UNVEROEFFENTLICHT.md` sammeln und bei der Veröffentlichung in Changelog und README übernehmen.
+
 - `README.md`, `docs/ARCHITEKTUR.md` und `CONTRIBUTING.md` beschreiben Einstieg und Modulgrenzen.
 - Bestehende Konfigurationsexporte kompatibel halten. Änderungen nicht stillschweigend auf produktive Instanzen übertragen.
 - Fachlogik in den zugehörigen Modulen ergänzen. `public/app.js` bleibt ein kleiner Startpunkt.

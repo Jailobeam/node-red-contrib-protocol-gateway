@@ -70,6 +70,7 @@ module.exports = function (RED) {
   router.get('/api/meta', (_req, res) =>
     res.json({
       version,
+      unreleased: fs.existsSync(path.join(__dirname, '../docs/UNVEROEFFENTLICHT.md')),
       changelog,
       editorPath: adminPath,
       uiPath,
