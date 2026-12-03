@@ -6,7 +6,7 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 ## Changelog
 
-Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
+Änderungsverlauf des Protokoll-Gateways ab Version **0.2.1**.
 
 ### 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
@@ -295,8 +295,6 @@ Der Gateway liest Modbus-Werte und sendet Messungen beziehungsweise Statusmeldun
 
 Das Ereignisprotokoll hält höchstens 2.000 historische Einträge; identische aktive Fehler werden zusammengefasst. Konfigurationen und Betriebsdaten gehören in das Node-RED-`userDir`, nicht ins Quellcode-Repository.
 
-## Lizenz und Versionsgeschichte
+## Lizenz
 
 Der eigene Projektcode steht unter **GPL-3.0-only**. Nutzung und Änderungen sind auch kommerziell möglich; bei Weitergabe gelten die GPL-Bedingungen. Der vollständige Text steht in [LICENSE](LICENSE). Abhängigkeiten behalten ihre jeweiligen Lizenzen; insbesondere sind die Hinweise zur nativen IEC-Bibliothek zu beachten.
-
-Das [Changelog](CHANGELOG.md) beginnt mit der ersten belegten Paketversion **0.2.1**. Die älteren Einträge wurden aus erhaltenen Paketen und Entwicklungsnachweisen rekonstruiert. Nicht belegte Versionsnummern und ursprüngliche Git-Commits werden nicht nachträglich erfunden.

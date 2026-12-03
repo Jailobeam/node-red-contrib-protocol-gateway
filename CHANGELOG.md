@@ -1,6 +1,6 @@
 # Changelog
 
-Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
+Änderungsverlauf des Protokoll-Gateways ab Version **0.2.1**.
 
 ## 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
