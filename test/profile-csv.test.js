@@ -89,15 +89,15 @@ test('CSV handles Excel separator declaration, escaped text, booleans and custom
   );
 });
 
-test('CSV supports a 10000-point template without losing rows', () => {
+test('CSV supports a 50000-point template without losing rows', () => {
   const p = structuredClone(example.profiles[0]);
-  p.points = Array.from({ length: 10000 }, (_, i) => ({
+  p.points = Array.from({ length: 50000 }, (_, i) => ({
     ...structuredClone(p.points[0]),
     name: 'Wert ' + i,
     address: i,
     output: { ...p.points[0].output, ioa: i },
   }));
   const result = parsed([p]);
-  assert.equal(result.profiles[0].points.length, 10000);
-  assert.equal(result.profiles[0].points[9999].address, 9999);
+  assert.equal(result.profiles[0].points.length, 50000);
+  assert.equal(result.profiles[0].points[49999].address, 49999);
 });

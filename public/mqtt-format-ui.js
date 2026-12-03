@@ -363,7 +363,19 @@ const MqttFormatUI = (() => {
     if (row)
       row.querySelector('.mf-constant').hidden =
         row.querySelector('[data-mf-source]').value !== 'constant';
-    if (event.target.hasAttribute('data-mf-sample')) sampleId = event.target.value;
+    if (event.target.hasAttribute('data-mf-sample')) {
+      sampleId = event.target.value;
+      const id = sampleId;
+      if (id)
+        api('state?view=summary&points=' + encodeURIComponent(JSON.stringify([id])))
+          .then((next) => {
+            if (sampleId === id) {
+              Object.assign(state.points, next.points);
+              preview();
+            }
+          })
+          .catch((e) => message(e.message, true));
+    }
     preview();
   });
   document.addEventListener('click', (event) => {

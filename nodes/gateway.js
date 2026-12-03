@@ -95,14 +95,14 @@ module.exports = function (RED) {
       'Modbus-Profil-Beispiel.json',
     ),
   );
-  router.post('/api/profiles/import', express.json({ limit: '16mb' }), (req, res) => {
+  router.post('/api/profiles/import', express.json({ limit: '128mb' }), (req, res) => {
     try {
       res.json(require('../src/profile-import').prepare(req.body?.document, req.body?.fileType));
     } catch (e) {
       res.status(400).json({ error: e.message });
     }
   });
-  router.put('/api/config', express.json({ limit: '16mb' }), async (req, res) => {
+  router.put('/api/config', express.json({ limit: '64mb' }), async (req, res) => {
     try {
       if (['installing', 'restart-ready', 'restarting'].includes(updates.state.phase))
         return res
@@ -114,9 +114,9 @@ module.exports = function (RED) {
       res.status(400).json({ error: e.message });
     }
   });
-  router.get('/api/state', (_req, res) =>
+  router.get('/api/state', (req, res) =>
     res.json({
-      ...engine.state,
+      ...require('../src/state-view')(engine, req.query),
       system: systemMetrics.sample(),
       traffic: engine.traffic.snapshot(),
       connections: {

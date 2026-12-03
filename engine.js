@@ -175,11 +175,18 @@ class Engine extends EventEmitter {
       if (!renderers.has(key)) renderers.set(key, MqttFormats.renderer(this.config, key));
       return renderers.get(key);
     };
+    const transforms = new Map();
+    const transform = (p) => {
+      const key = JSON.stringify([p.formula || '', p.decimals ?? null]);
+      if (!transforms.has(key))
+        transforms.set(key, Formula.transform({ formula: p.formula, decimals: p.decimals }));
+      return transforms.get(key);
+    };
     this.pointRuntime = new Map(
       this.config.points.map((p) => [
         p.id,
         {
-          transform: Formula.transform(p),
+          transform: transform(p),
           mqttRender: mqttRender(p),
           topic: p.mqtt?.enabled ? Topics.topic(devices.get(p.device), p) : '',
         },

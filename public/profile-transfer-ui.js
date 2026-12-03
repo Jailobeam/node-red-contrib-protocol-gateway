@@ -10,7 +10,7 @@ const ProfileTransferUI = (() => {
       ? GatewayProfileCsv.stringify(profiles, config.mqttFormats || [], config.mqttDefaults || {})
       : JSON.stringify(data, null, 2) + '\n';
     if (new TextEncoder().encode(text).length > GatewayProfileFile.MAX_BYTES)
-      throw Error('Export ist größer als 8 MiB. Bitte die Profile einzeln exportieren.');
+      throw Error('Export ist größer als 64 MiB. Bitte die Profile einzeln exportieren.');
     const url = URL.createObjectURL(
       new Blob([text], { type: csv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8' }),
     );
@@ -24,7 +24,8 @@ const ProfileTransferUI = (() => {
   }
   async function importFile(file) {
     try {
-      if (file.size > GatewayProfileFile.MAX_BYTES) throw Error('Profildatei ist größer als 8 MiB');
+      if (file.size > GatewayProfileFile.MAX_BYTES)
+        throw Error('Profildatei ist größer als 64 MiB');
       const prepared = await api('profiles/import', {
         method: 'POST',
         body: JSON.stringify({

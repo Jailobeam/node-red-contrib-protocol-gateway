@@ -8,7 +8,7 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
-### 0.10.0 – Betriebsübersicht, Profiltransfer und Sortierung
+### 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
 - Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
 - Einführungskarten und Ereignisverlauf aus der Übersicht entfernt. Changelog auf eigener Seite über Link unten beim Node-RED-Flow, sämtliche Versionen vollständig aufgeklappt.
@@ -21,6 +21,11 @@ Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit d
 - Verwendete eigene MQTT-Nachrichtenformate werden mitgenommen und beim Import neu zugeordnet. Zugangsdaten, IP-Adressen und aktive Verbindungsreferenzen gehören nicht zur Profildatei.
 - Beispiel-JSON und deutsche Anleitung zum Bearbeiten im Texteditor ergänzt. Bisherige einzelne Profilobjekte, Profil-Arrays und Profile aus Konfigurationsexporten werden ebenfalls angenommen.
 - Modbus-Profile zusätzlich als CSV für Excel/LibreOffice importieren und exportieren: eine Zeile pro Datenpunkt, strukturierte ASDU-/IOA-Spalten, Dezimalkomma, Formeln und eigene MQTT-Formate. Validierte Vorschau und CSV-Beispiel ergänzt.
+- Bis zu 1000 Geräte und 50000 Datenpunkte unterstützen. Konfigurations-HTTP-Anfragen bis 64 MiB und JSON-/CSV-Profildateien bis 64 MiB bzw. 50000 Punkte.
+- Kompakte Statusabfrage mit Qualitätszusammenfassung und gezielt angeforderten Geräte-/Datenpunktwerten. Oberfläche überträgt nicht mehr alle Livewerte im Zwei-Sekunden-Takt; bisherige vollständige Status-API bleibt kompatibel.
+- Gleiche Formeln und Rundungseinstellungen beim Aktivieren gemeinsam kompilieren und zwischenspeichern.
+- Opt-in-TCP-Lasttest in einer Testumgebung mit automatischer Konfigurationssicherung und Wiederherstellung vorbereitet.
+- TCP-Lasttest bestanden: 1000 Geräte, 50000 Punkte, 60-s-Takt, Formel/Rundung und unabhängige MQTT-/IEC-TCP-Empfangsprüfung. Mindestens drei Modbus-/MQTT-Zyklen und zwei IEC-Zyklen je Punkt; Ergebnisse und Grenzen in LASTTEST-50000.md dokumentiert. Testbereinigung per SHA-256 verifiziert.
 
 <details>
 <summary>Ältere Versionen anzeigen</summary>
@@ -185,7 +190,7 @@ flowchart LR
 - **Diagnose:** Verbindungsstatus als Datenpunkt sowie ein durchsuchbares Fehler- und Ereignisprotokoll mit Wiederholungszähler und aktiven Störungen.
 - **Konfiguration:** JSON-Export und -Import, einschließlich älterer Exportdateien. Laufende Änderungen werden erst mit „Änderungen aktivieren“ übernommen.
 
-Die Konfiguration erlaubt bis zu **10.000 Datenpunkte und 1.000 Geräte**. Ein Lasttest mit 500 simulierten Geräten und 10.000 Werten ist vorhanden. Die erreichbare Abfragegeschwindigkeit hängt von den Geräten, dem Netzwerk, dem Registerplan und der eingesetzten Hardware ab.
+Die Konfiguration erlaubt bis zu **50.000 Datenpunkte und 1.000 Geräte**. Ein TCP-Lasttest mit 1.000 simulierten Geräten und 50.000 Werten in einer Node-RED-Testumgebung ist in [LASTTEST-50000.md](docs/LASTTEST-50000.md) dokumentiert. Die erreichbare Abfragegeschwindigkeit hängt von den Geräten, dem Netzwerk, dem Registerplan und der eingesetzten Hardware ab.
 
 ## Voraussetzungen
 

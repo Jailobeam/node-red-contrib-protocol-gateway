@@ -4,17 +4,19 @@ Stand: 3. Dezember 2026, Version 0.10.0.
 
 ## Funktionsnachweise
 
-- 94 automatisierte Tests der gesammelten Änderungen unter Linux x64 mit Node.js 22.23.5 bestanden; die Funktionen liefen vor der Veröffentlichung als unveröffentlichter Stand auf Basis von 0.9.2.
+- 96 automatisierte Tests der gesammelten Änderungen unter Linux x64 mit Node.js 22.23.5 bestanden; die Funktionen liefen vor der Veröffentlichung als unveröffentlichter Stand auf Basis von 0.9.2.
 - Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich Meldetypen, Adressierung, Ausfall und Wiederherstellung.
 - ASDU Region 12 / Station 34 ergibt 3106; ein tatsächliches IEC-104-Telegramm enthält dafür die Bytes 34 und 12. Die IOA wird unabhängig davon geprüft.
 - DOM-Tests für ASDU-Umrechnung in beide Richtungen, ungültige Eingaben, Profilbearbeitung und Profilladen. Gemeinsame ASDU-/IOA-Übernahme mit vollständigen Adressen und einzelnen Bytes; leere Teile und unterschiedliche Stationsadressen bleiben erhalten.
 - Import älterer Konfigurationen, Formeln, Datentypen, Geräteprofile und MQTT-Nachrichtenformate geprüft.
 - TGZ offline installiert, ZIP-Prüfsummen und Installationshelfer geprüft.
-- JSON-/CSV-Profiltransfer einschließlich 10000 Datenpunkten, Dezimalkommas, eigener MQTT-Formate und bearbeiteter Defaults geprüft. Vorschau, Abbrechen und ergänzende Übernahme mit DOM-Tests nachgewiesen.
+- JSON-/CSV-Profiltransfer einschließlich 50000 Datenpunkten, Dezimalkommas, eigener MQTT-Formate und bearbeiteter Defaults geprüft. Vorschau, Abbrechen und ergänzende Übernahme mit DOM-Tests nachgewiesen.
 - Drag-and-drop für Geräte und Datenpunkte einschließlich Ablagerichtung, Abbruch, Gerätegrenzen, Suche und dauerhafter Speicherung geprüft. Settings-Navigation und Import-/Export-Popups durch DOM-Tests abgedeckt.
 - Bearbeiten, Kopieren und Wiederherstellen der MQTT-Defaults geprüft. Die ursprünglichen Nutzdaten bleiben ohne Bearbeitung identisch; Geräteprofil-Exporte transportieren bearbeitete Defaults als unabhängige Nachrichtenprofile.
 - Durchsatz aus tatsächlichen Modbus-Testverbindungen und Registerabfragen geprüft. Begrenztes Zählerfenster, Systemmetriken mit cgroup-v2-Limits, Rückfall ohne Linux-Dateien und sichere Darstellung in der Übersicht getestet.
 - Bereitstellung in einer Node-RED-Testumgebung per Web-Updater geprüft: geschützte Sicherung, Dienstneustart und Live-Abfrage der Systemmetriken. Konfiguration, Flows und Zugangsdaten blieben laut SHA-256-Prüfung unverändert. Eine vollständige visuelle Browserprüfung dieser Änderungen wurde nicht durchgeführt.
+
+- TCP-Lasttest mit 1000 Geräten und 50000 Datenpunkten bestanden: Minutenabfragen, Formel/Rundung und unabhängige MQTT-/IEC-TCP-Empfangsprüfung. Mindestens drei Modbus-/MQTT-Zyklen und zwei IEC-Zyklen je Punkt; Konfiguration und Flows danach anhand von SHA-256 unverändert bestätigt. [Messwerte und Grenzen](LASTTEST-50000.md).
 
 ## Veröffentlichungsprüfung
 

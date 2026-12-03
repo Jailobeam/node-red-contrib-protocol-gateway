@@ -26,7 +26,7 @@ async function browser(config) {
     ok: true,
     json: async () =>
       structuredClone(
-        url === 'api/config'
+        String(url).startsWith('api/config')
           ? fixture
           : url === 'api/meta'
             ? {

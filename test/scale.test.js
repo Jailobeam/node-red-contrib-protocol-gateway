@@ -51,12 +51,12 @@ async function until(fn) {
   throw Error('Timed out');
 }
 
-test('10,000 points accepted; 10,001 rejected; legacy 1,000 device cap remains', () => {
+test('50,000 points accepted; 50,001 rejected; legacy 1,000 device cap remains', () => {
   const c = fixture();
-  c.points = Array.from({ length: 10000 }, (_, i) => point('p' + i, i));
+  c.points = Array.from({ length: 50000 }, (_, i) => point('p' + i, i));
   assert.equal(validate(c), c);
-  c.points.push(point('overflow', 10000));
-  assert.throws(() => validate(c), /maximal 10000/);
+  c.points.push(point('overflow', 50000));
+  assert.throws(() => validate(c), /maximal 50000/);
 });
 test('read plan keeps gaps, function codes and value widths intact and respects Modbus limits', () => {
   const points = [
@@ -237,7 +237,7 @@ test('an unresponsive device does not block healthy devices and recovers', async
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
-test('10k point configurations render collapsed device rows without eagerly building tables', () => {
+test('50k point configurations render collapsed device rows without eagerly building tables', () => {
   const source = ['app/core.js', 'ordering.js', 'ordering-ui.js', 'app/views/devices.js']
     .map((file) => fs.readFileSync(path.join(__dirname, '../public', file), 'utf8'))
     .join('\n');
@@ -249,7 +249,7 @@ test('10k point configurations render collapsed device rows without eagerly buil
   });
   vm.runInContext(source, ctx);
   const c = {
-    devices: Array.from({ length: 500 }, (_, i) => ({
+    devices: Array.from({ length: 1000 }, (_, i) => ({
       id: 'd' + i,
       name: 'D' + i,
       host: '127.0.0.1',
@@ -264,8 +264,8 @@ test('10k point configurations render collapsed device rows without eagerly buil
     brokers: [],
     profiles: [],
   };
-  for (let i = 0; i < 10000; i++)
-    c.points.push(point('p' + i, i % 20, { device: 'd' + Math.floor(i / 20) }));
+  for (let i = 0; i < 50000; i++)
+    c.points.push(point('p' + i, i % 50, { device: 'd' + Math.floor(i / 50) }));
   ctx.fixture = c;
   vm.runInContext(
     'config=fixture;pointsByDevice=new Map();for(const p of config.points){if(!pointsByDevice.has(p.device))pointsByDevice.set(p.device,[]);pointsByDevice.get(p.device).push(p);}',
@@ -274,7 +274,7 @@ test('10k point configurations render collapsed device rows without eagerly buil
   const deviceHtml = vm.runInContext('GatewayDevices.render()', ctx);
   assert.equal(
     (deviceHtml.match(/<section class="device-card(?: compact-card)?"/g) || []).length,
-    500,
+    1000,
   );
   assert(!deviceHtml.includes('device-points-toolbar'));
 });

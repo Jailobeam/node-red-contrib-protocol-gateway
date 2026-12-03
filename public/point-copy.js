@@ -3,7 +3,7 @@
   else root.GatewayPointCopy = factory(root.GatewayTopics);
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Topics) {
   function create(config, original, deviceId, newId) {
-    if (config.points.length >= 10000) throw Error('Maximal 10.000 Datenpunkte erreicht');
+    if (config.points.length >= 50000) throw Error('Maximal 50.000 Datenpunkte erreicht');
     const device = config.devices.find((d) => d.id === deviceId);
     if (!device) throw Error('Zielgerät fehlt');
     const p = JSON.parse(JSON.stringify(original));

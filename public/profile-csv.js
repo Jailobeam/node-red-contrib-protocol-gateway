@@ -103,12 +103,12 @@
         .join('\r\n') +
       '\r\n';
     if (new TextEncoder().encode(result).length > File.MAX_BYTES)
-      throw Error('CSV-Datei ist größer als 8 MiB');
+      throw Error('CSV-Datei ist größer als 64 MiB');
     return result;
   }
   function read(input) {
     if (typeof input !== 'string' || new TextEncoder().encode(input).length > File.MAX_BYTES)
-      throw Error('CSV-Datei ist größer als 8 MiB oder ungültig');
+      throw Error('CSV-Datei ist größer als 64 MiB oder ungültig');
     let s = input.replace(/^\uFEFF/, ''),
       delimiter;
     const sep = /^sep=([;,\t])\r?\n/i.exec(s);
@@ -136,7 +136,7 @@
     function finishRow() {
       finishCell();
       if (row.some((v) => v !== '')) rows.push({ cells: row, line: start });
-      if (rows.length > 10001) throw Error('Maximal 10000 CSV-Datenzeilen');
+      if (rows.length > 50001) throw Error('Maximal 50000 CSV-Datenzeilen');
       row = [];
       start = line + 1;
     }

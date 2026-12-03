@@ -60,7 +60,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           node tools/release-notes.cjs "$GITHUB_REF_NAME" > release-notes.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file release-notes.txt release/x64/*-linux-x64.tgz release/x64/*Linux-x86_64.zip release/arm64/*-linux-arm64.tgz release/arm64/*RaspberryPi-ARM64.zip
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber release/x64/*-linux-x64.tgz release/x64/*Linux-x86_64.zip release/arm64/*-linux-arm64.tgz release/arm64/*RaspberryPi-ARM64.zip
+            gh release edit "$GITHUB_REF_NAME" --title "Version ${GITHUB_REF_NAME#v}" --notes-file release-notes.txt
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file release-notes.txt release/x64/*-linux-x64.tgz release/x64/*Linux-x86_64.zip release/arm64/*-linux-arm64.tgz release/arm64/*RaspberryPi-ARM64.zip
+          fi
       - name: Aktuelle Version und zwei Vorgänger behalten
         env:
           GH_TOKEN: ${{ github.token }}

@@ -11,7 +11,7 @@ Mit **Exportieren → CSV** je Profil oder **Import / Export → Alle Profile al
 - Leere optionale Felder verwenden dieselben Standardwerte wie JSON. `Profil` und `Datenpunkt` sind Pflichtspalten. Unbekannte oder doppelte Spalten werden abgewiesen. Komma- und Tabulator-Dateien sowie eine Excel-Zeile `sep=;` werden ebenfalls erkannt.
 - Text mit führendem `=`, `+`, `-` oder `@` bekommt beim Export ein schützendes Apostroph, damit Excel ihn als Text behandelt. Der Import entfernt dieses Schutzzeichen wieder. Ein bereits führendes Apostroph wird verdoppelt. Formeln beziehen sich weiterhin auf `x`, beispielsweise `-x` oder `map(x, 4000, 20000, 0, 100)`.
 - Eigene MQTT-Nachrichtenformate werden in `MQTT_Format_JSON` einmal pro Format mitgeführt; die zugehörigen Datenpunkte verweisen über `MQTT_Format` darauf. Diese Definition beim Kopieren einer Datei mitnehmen.
-- Maximal 8 MiB und 10000 Datenpunkte pro Datei. Importe ergänzen neue Profile; sie überschreiben keine bestehenden Profile oder bereits geladenen Geräte. Zum Ersetzen die alte Vorlage nach Prüfung gezielt entfernen.
+- Maximal 64 MiB und 50000 Datenpunkte pro Datei. Importe ergänzen neue Profile; sie überschreiben keine bestehenden Profile oder bereits geladenen Geräte. Zum Ersetzen die alte Vorlage nach Prüfung gezielt entfernen.
 
 ## JSON im Texteditor
 
@@ -48,4 +48,4 @@ Eigene MQTT-Nachrichtenformate werden unter `mqttFormats` mit exportiert, soweit
 
 Profile enthalten keine Geräte-IP, Broker-Zugangsdaten oder Verweise auf aktive Verbindungen. Geräte und Verbindungen werden beim Laden der Vorlage gewählt. Neben dem neuen Dateiformat lassen sich auch bisherige einzelne Profilobjekte, Profil-Arrays und die Profilliste aus einem älteren Konfigurationsexport importieren.
 
-Pro Datei gelten maximal 8 MiB, 1000 Profile, insgesamt 10000 Datenpunkte und 100 eigene Nachrichtenformate. Ungültige Register, Formeln oder Adressen werden vor dem Hinzufügen gemeldet.
+Pro Datei gelten maximal 64 MiB, 1000 Profile, insgesamt 50000 Datenpunkte und 100 eigene Nachrichtenformate. Ungültige Register, Formeln oder Adressen werden vor dem Hinzufügen gemeldet.

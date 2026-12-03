@@ -4,7 +4,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const FORMAT = 'protocol-gateway-modbus-profiles';
-  const MAX_BYTES = 8 * 1024 * 1024;
+  const MAX_BYTES = 64 * 1024 * 1024;
   function record(value, label) {
     if (!value || typeof value !== 'object' || Array.isArray(value))
       throw Error(label + ': JSON-Objekt erwartet');
@@ -19,8 +19,8 @@
   function cleanProfile(value) {
     const p = record(value, 'Profil'),
       device = record(p.device, 'Gerätevorlage');
-    if (!Array.isArray(p.points) || !p.points.length || p.points.length > 10000)
-      throw Error('Ein Profil benötigt 1–10000 Datenpunkte');
+    if (!Array.isArray(p.points) || !p.points.length || p.points.length > 50000)
+      throw Error('Ein Profil benötigt 1–50000 Datenpunkte');
     return {
       name: p.name,
       description: p.description ?? '',
@@ -129,7 +129,7 @@
     let data = input;
     if (typeof input === 'string') {
       if (new TextEncoder().encode(input).length > MAX_BYTES)
-        throw Error('Profildatei ist größer als 8 MiB');
+        throw Error('Profildatei ist größer als 64 MiB');
       try {
         data = JSON.parse(input.replace(/^\uFEFF/, ''));
       } catch (e) {
@@ -147,8 +147,8 @@
     if (!Array.isArray(list) || !list.length || list.length > 1000)
       throw Error('Die Datei muss 1–1000 Profile enthalten');
     const profiles = list.map(cleanProfile);
-    if (profiles.reduce((sum, p) => sum + p.points.length, 0) > 10000)
-      throw Error('Maximal 10000 Datenpunkte pro Profildatei');
+    if (profiles.reduce((sum, p) => sum + p.points.length, 0) > 50000)
+      throw Error('Maximal 50000 Datenpunkte pro Profildatei');
     if (
       data.mqttFormats !== undefined &&
       (!Array.isArray(data.mqttFormats) || data.mqttFormats.length > 100)

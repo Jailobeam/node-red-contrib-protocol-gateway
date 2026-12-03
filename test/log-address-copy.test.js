@@ -80,8 +80,8 @@ test('point copy preserves data/formulas, proposes unique MQTT and IEC addresses
   assert.equal(other.mqtt.topic, 'L1');
   assert.equal(JSON.stringify(p), before);
   assert.throws(
-    () => Copy.create({ ...c, points: Array(10000).fill(p) }, p, 'a', () => ''),
-    /10.000/,
+    () => Copy.create({ ...c, points: Array(50000).fill(p) }, p, 'a', () => ''),
+    /50.000/,
   );
 });
 test('event log coalesces repeated faults, resolves active state and filters by device/prefix/level', () => {

@@ -46,7 +46,7 @@ function validate(c) {
   )
     fail('Modbus/MQTT-Quelladresse muss leer oder eine konkrete lokale IPv4-Adresse sein');
   for (const k of ['devices', 'brokers', 'iec', 'points', 'profiles']) {
-    const limit = k === 'points' ? 10000 : 1000;
+    const limit = k === 'points' ? 50000 : 1000;
     if (!Array.isArray(c[k]) || c[k].length > limit)
       fail(`Ungültige Liste: ${k} (maximal ${limit})`);
     const ids = new Set();
@@ -104,6 +104,7 @@ function validate(c) {
     }
   }
   const ioas = new Set();
+  const formulas = new Set();
   const route = (r, role) => {
     const conn = c.iec.find((i) => i.id === r.connection && i.role === role);
     if (!conn) fail(`IEC-${role} fehlt`);
@@ -126,7 +127,10 @@ function validate(c) {
       if (!devices.has(p.device)) fail('Modbus-Gerät für Statuspunkt fehlt');
     } else fail('Als Eingang werden Modbus TCP und Gerätestatus unterstützt');
     if (!Number.isFinite(p.scale) || !Number.isFinite(p.offset)) fail('Ungültige Skalierung');
-    Formula.compile(p.formula);
+    if (!formulas.has(p.formula)) {
+      Formula.compile(p.formula);
+      formulas.add(p.formula);
+    }
     if (p.decimals !== undefined && p.decimals !== null && p.decimals !== '')
       num(p.decimals, 0, 10, 'Nachkommastellen');
     if (p.source === 'modbus' && isText(p.dataType)) {

@@ -91,9 +91,11 @@ document.addEventListener(
     const el = event.target;
     if (!el.matches?.('.device-details')) return;
     if (el.open) {
+      const alreadyExpanded = expandedDevices.has(el.dataset.device);
       expandedDevices.add(el.dataset.device);
       const d = config.devices.find((d) => d.id === el.dataset.device);
       if (d) el.querySelector('.device-points').innerHTML = devicePoints(d);
+      if (!alreadyExpanded) refresh();
     } else {
       expandedDevices.delete(el.dataset.device);
       el.querySelector('.device-points').innerHTML = '';
@@ -143,7 +145,15 @@ window.addEventListener('beforeunload', (e) => {
 });
 async function refresh() {
   try {
-    state = await api('state');
+    const query = new URLSearchParams({ view: 'summary' });
+    if (page === 'devices' && expandedDevices.size)
+      query.set('devices', JSON.stringify([...expandedDevices]));
+    if ($('#dialog').open && editing?.obj?.id)
+      query.set('points', JSON.stringify([editing.obj.id]));
+    const next = await api('state?' + query);
+    state = { ...next, points: { ...state.points, ...next.points } };
+    const ids = new Set(config.points.map((p) => p.id));
+    for (const id of Object.keys(state.points)) if (!ids.has(id)) delete state.points[id];
     if (page === 'logs') await GatewayLogUI.refresh(false);
     if (page === 'settings') await GatewayUpdates.refresh();
     $('#connection').textContent =
