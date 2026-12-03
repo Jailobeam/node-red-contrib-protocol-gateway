@@ -20,6 +20,7 @@ Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit d
 - Gleiche Formeln und Rundungseinstellungen beim Aktivieren gemeinsam kompilieren und zwischenspeichern.
 - Opt-in-TCP-Lasttest in einer Testumgebung mit automatischer Konfigurationssicherung und Wiederherstellung vorbereitet.
 - TCP-Lasttest bestanden: 1000 Geräte, 50000 Punkte, 60-s-Takt, Formel/Rundung und unabhängige MQTT-/IEC-TCP-Empfangsprüfung. Mindestens drei Modbus-/MQTT-Zyklen und zwei IEC-Zyklen je Punkt; Ergebnisse und Grenzen in LASTTEST-50000.md dokumentiert. Testbereinigung per SHA-256 verifiziert.
+- Öffentliche Dokumentation und Beispiele auf technische Testbedingungen, Messwerte und reservierte Beispieladressen beschränken; automatisierte Inhaltsprüfung ergänzt.
 
 ## 0.9.2 – Strukturierte ASDU-Adressen und gemeinsame Profilübernahme
 

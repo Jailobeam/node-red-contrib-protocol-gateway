@@ -234,13 +234,7 @@ const GatewayForms = (() => {
         '</div>';
     if (list === 'brokers')
       html +=
-        field(
-          'url',
-          'Broker-URL',
-          obj.url,
-          'text',
-          'mqtt://192.0.2.20:1883 oder mqtts://…:8883',
-        ) +
+        field('url', 'Broker-URL', obj.url, 'text', 'mqtt://192.0.2.20:1883 oder mqtts://…:8883') +
         field('username', 'Benutzername', obj.username) +
         field(
           'password',

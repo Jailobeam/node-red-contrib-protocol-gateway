@@ -1,5 +1,7 @@
 # Entwicklungshinweise
 
+- Öffentliche Dateien, Commit-Texte und Release-Beschreibungen enthalten ausschließlich technische Informationen. Keine Betreiberbezüge, realen Netzwerkadressen, Benutzerpfade, Zugangsdaten oder Bestandsdaten von Installationen veröffentlichen. Testaufbauten und Messwerte neutral dokumentieren; Beispiele verwenden Loopback-, Dokumentations- oder Benchmark-Adressen.
+
 - Änderungen lokal entwickeln und prüfen. Bereitstellung auf Testsystemen und Veröffentlichungen nur nach Freigabe. Vor einer Veröffentlichung sämtliche Änderungen im Changelog zusammenfassen.
 - Versionsnummern bis zur Veröffentlichungsfreigabe unverändert lassen. Änderungen in `docs/UNVEROEFFENTLICHT.md` sammeln und bei der Veröffentlichung in Changelog und README übernehmen.
 
