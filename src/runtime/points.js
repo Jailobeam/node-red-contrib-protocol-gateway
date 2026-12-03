@@ -5,6 +5,7 @@ function publishConnection(engine, device, connected, detail = '') {
     engine.publish(p, Number(connected) * p.scale + p.offset, 'good', detail);
 }
 function publish(engine, p, value, quality = 'good', detail = '', options = {}) {
+  if (quality === 'good') engine.traffic?.add('values');
   const rawValue = value;
   let conversionError = false;
   if (quality === 'good') {

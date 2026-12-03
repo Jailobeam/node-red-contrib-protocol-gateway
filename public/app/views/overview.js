@@ -1,44 +1,37 @@
 'use strict';
 const GatewayOverview = (() => {
-  function changelog() {
-    const releases = gatewayMeta.changelog || [];
-    const inline = (text) => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>');
-    return `<section class="card changelog-card" aria-labelledby="changelog-title"><h2 id="changelog-title">Changelog</h2><p class="sub">Installierte Version: <strong>${esc(gatewayMeta.version)}</strong> · Änderungen ab der ersten erhaltenen Version 0.2.1.</p><div class="changelog-history">${releases.map((release) => `<details class="changelog-release" data-release-version="${esc(release.version)}" ${release.version === gatewayMeta.version ? 'open' : ''}><summary><strong>${esc(release.version)}</strong><span>${esc(release.title)}</span>${release.version === gatewayMeta.version ? '<small>Installiert</small>' : ''}</summary><ul>${release.items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul></details>`).join('') || '<p>Für diese Version liegt kein Änderungsverlauf vor.</p>'}</div><p class="sub">Ältere Einträge wurden aus erhaltenen Paketen rekonstruiert.</p></section>`;
+  const number = (v, d = 0) =>
+    Number.isFinite(v) ? v.toLocaleString('de-DE', { maximumFractionDigits: d }) : '—';
+  const bytes = (v) =>
+    Number.isFinite(v)
+      ? v / 1024 / 1024 / 1024 >= 1
+        ? number(v / 1024 / 1024 / 1024, 2) + ' GiB'
+        : number(v / 1024 / 1024, 1) + ' MiB'
+      : '—';
+  const uptime = (v) =>
+    Number.isFinite(v)
+      ? Math.floor(v / 86400) +
+        ' T ' +
+        Math.floor((v % 86400) / 3600) +
+        ' Std ' +
+        Math.floor((v % 3600) / 60) +
+        ' Min'
+      : '—';
+  const stat = (title, value, detail) =>
+    `<div class="stat"><span class="caption">${esc(title)}</span><strong>${esc(value)}</strong><small>${esc(detail)}</small></div>`;
+  const row = (title, value) => `<div><dt>${esc(title)}</dt><dd>${esc(value ?? '—')}</dd></div>`;
+  function meter(title, value, detail) {
+    return `<div class="resource-meter"><div><span>${esc(title)}</span><strong>${Number.isFinite(value) ? number(value, 1) + ' %' : 'Messung läuft …'}</strong></div><progress max="100" value="${Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0}" aria-label="${esc(title)}" ${Number.isFinite(value) ? '' : 'hidden'}></progress><small>${esc(detail)}</small></div>`;
   }
-  function capture() {
-    const history = $('.changelog-history');
-    if (!history) return null;
-    return {
-      scroll: history.scrollTop,
-      open: Array.from(history.querySelectorAll('details'))
-        .filter((el) => el.open)
-        .map((el) => el.dataset.releaseVersion),
-    };
-  }
-  function restore(saved) {
-    if (!saved) return;
-    const history = $('.changelog-history');
-    if (!history) return;
-    history.querySelectorAll('details').forEach((el) => {
-      el.open = saved.open.includes(el.dataset.releaseVersion);
-    });
-    history.scrollTop = saved.scroll;
-  }
-  function overview() {
+  function render() {
+    const system = state.system || {},
+      memory = system.memory || {},
+      nodeMemory = system.nodeMemory || {},
+      rates = state.traffic?.rates || {},
+      connections = state.connections || {};
     const good = Object.values(state.points).filter((p) => p.quality === 'good').length;
-    return `<div class="stats"><div class="stat"><span class="caption">Modbus-Geräte</span><strong>${config.devices.length}</strong><small>${config.devices.filter((d) => d.enabled).length} aktiviert</small></div><div class="stat"><span class="caption">Datenpunkte</span><strong>${config.points.length}</strong><small>${good} mit gültigem Livewert</small></div><div class="stat"><span class="caption">MQTT-Broker</span><strong>${config.brokers.length}</strong><small>${Object.values(state.brokers).filter((b) => b.status === 'verbunden').length} verbunden</small></div><div class="stat"><span class="caption">IEC-104-Verbindungen</span><strong>${config.iec.length}</strong><small>${config.iec.filter((i) => i.enabled).length} Server aktiviert</small></div></div><div class="card"><h2>Ein Messwert. Mehrere Wege.</h2><p class="sub">Geräte abfragen, Werte umrechnen und über die gewählten Protokolle bereitstellen.</p><div class="flow-strip"><div class="flow-box"><b>Modbus TCP</b><small>Geräte & Register</small></div><span class="arrow">→</span><div class="flow-box"><b>Node-RED</b><small>Skalierung & Zuordnung</small></div><span class="arrow">→</span><div class="outputs"><div class="flow-box"><b>MQTT</b><small>Broker & Topic</small></div><div class="flow-box"><b>IEC 104 Server</b><small>Stationsadresse & IOA</small></div></div></div><div class="hint">Euer Leitsystem verbindet sich als IEC-104-Client mit diesem Gateway. Stationsadresse und IOA werden je Modbus-Datenpunkt eingestellt.</div></div><div class="card"><h2>In drei Schritten starten</h2><p class="sub">1. Zielverbindungen unter MQTT-Broker oder IEC 104 anlegen.<br>2. Modbus-Gerät anlegen und direkt darunter seine Datenpunkte einrichten; gewünschte Ausgänge anhaken.<br>3. Oben „Änderungen aktivieren“ wählen und unter Modbus-Geräte prüfen; Störungen stehen unter Fehler &amp; Ereignisse.</p><button data-nav="devices">Erstes Gerät anlegen →</button></div>${changelog()}${logs()}`;
+    const invalid = Object.values(state.points).filter((p) => p.quality === 'invalid').length;
+    return `<div class="stats overview-stats">${stat('Modbus-Geräte', number(connections.modbus), config.devices.filter((d) => d.enabled).length + ' aktiviert / ' + config.devices.length + ' angelegt')}${stat('MQTT-Verbindungen', number(connections.mqtt), config.brokers.length + ' Server hinterlegt')}${stat('IEC-104-Clients', number(connections.iec), config.iec.filter((c) => c.enabled).length + ' Server aktiviert')}${stat('Datenpunkte', number(config.points.length), good + ' gültig · ' + invalid + ' ungültig')}</div><section class="card"><h2>Aktueller Durchsatz</h2><p class="sub">Pro Sekunde, gleitender Mittelwert über bis zu 10 Sekunden. Bestehende TCP-Verbindungen bleiben offen; Abfragen sind keine neuen Verbindungen.</p><div class="stats throughput-stats">${stat('Verbindungsaufbauten/s', number(rates.connections || 0, 1), 'Erfolgreich · Modbus TCP + MQTT')}${stat('Modbus-Abfragen/s', number(rates.modbusRequests || 0, 1), 'Registerblöcke einschließlich Wiederholungen')}${stat('Verarbeitete Werte/s', number(rates.values || 0, 1), 'Eingehende Messwerte und Statuswerte')}${stat('MQTT-Nachrichten/s', number(rates.mqttMessages || 0, 1), 'Erfolgreiche Publish-Rückmeldungen')}</div><div class="scheduler-status">${row('Parallele Geräteabfragen', (state.scheduler?.active ?? 0) + ' / ' + (state.scheduler?.limit ?? 32))}${row('In Warteschlange', state.scheduler?.queued ?? 0)}${row('Geplante Abfragen', state.scheduler?.scheduled ?? 0)}</div></section><div class="overview-grid"><section class="card"><h2>Auslastung</h2>${meter('CPU · sichtbares System', system.cpuPercent, 'Bei begrenztem Linux-Container bezogen auf dessen CPU-Zuteilung.')}${meter('RAM · ' + (memory.scope || 'System'), memory.total ? (memory.used / memory.total) * 100 : null, bytes(memory.used) + ' belegt / ' + bytes(memory.total) + ' gesamt · ' + bytes(memory.available) + ' verfügbar')}${meter('CPU · Node-RED', system.nodeCpuPercent, '100 % entspricht einem CPU-Kern; der gesamte Node-RED-Prozess kann mehrere Kerne nutzen.')}<dl class="system-details">${row('RAM · Node-RED', bytes(nodeMemory.rss))}${row('JavaScript-Heap', bytes(nodeMemory.heapUsed) + ' / ' + bytes(nodeMemory.heapTotal))}</dl><p class="sub">Node-RED-Werte umfassen alle Flows im Prozess. Der separate IEC-Prozess ist darin nicht enthalten. RAM-Belegung berücksichtigt verfügbaren Cache.</p></section><section class="card"><h2>System</h2><dl class="system-details">${row('Hostname', system.hostname)}${row('Betriebssystem', system.os)}${row('Kernel', system.kernel)}${row('Architektur', system.architecture)}${row('Prozessor', system.cpuModel)}${row('Verfügbare CPU-Kerne', number(system.cpuCores, 2))}${row('Node.js', system.node)}${row('Gateway', gatewayMeta.version + (gatewayMeta.unreleased ? ' · unveröffentlicht' : ''))}${row('Systemlaufzeit', uptime(system.systemUptime))}${row('Node-RED-Laufzeit', uptime(system.nodeUptime))}</dl><p class="sub">Angezeigt wird die Umgebung, in der Node-RED läuft. Bei einer VM oder einem Container sind dies die dort sichtbaren Ressourcen.</p></section></div>`;
   }
-  function logs() {
-    return `<div class="card"><h2>Ereignisse</h2>${
-      state.logs
-        .slice(0, 8)
-        .map(
-          (l) =>
-            `<div class="log"><time>${esc(time(l.time))}</time><span>${esc(l.message)}</span></div>`,
-        )
-        .join('') || '<p class="sub">Noch keine Ereignisse.</p>'
-    }</div>`;
-  }
-
-  return { render: overview, capture, restore };
+  return { render };
 })();

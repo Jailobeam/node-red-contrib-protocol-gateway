@@ -38,3 +38,124 @@
 .update-hash {
   overflow-wrap: anywhere;
 }
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.overview-grid .card {
+  min-width: 0;
+}
+.overview-stats .stat strong {
+  font-variant-numeric: tabular-nums;
+}
+.throughput-stats {
+  margin-bottom: 18px;
+}
+.throughput-stats .stat {
+  padding: 16px;
+  background: #f6faf9;
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.throughput-stats .caption {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.throughput-stats strong {
+  font-size: 27px;
+}
+.resource-meter {
+  margin: 20px 0;
+}
+.resource-meter > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.resource-meter small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.resource-meter progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 8px;
+  accent-color: #119c7c;
+}
+.resource-meter progress[hidden] {
+  display: none;
+}
+.system-details {
+  margin: 0;
+}
+.system-details > div,
+.scheduler-status > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 1.5fr);
+  gap: 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.system-details dt,
+.scheduler-status dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.system-details dd,
+.scheduler-status dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.scheduler-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+}
+.scheduler-status > div {
+  display: flex;
+  border: 0;
+  gap: 12px;
+}
+.changelog-history {
+  max-height: none;
+  overflow: visible;
+}
+.changelog-release h3 {
+  line-height: 1.5;
+  font-size: 18px;
+}
+.changelog-release h3 small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 10px;
+}
+.changelog-link {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: #dce9ec;
+  padding: 0;
+  margin: 12px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.changelog-link:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+@media (max-width: 1000px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .throughput-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

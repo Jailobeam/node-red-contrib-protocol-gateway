@@ -18,25 +18,33 @@ const MqttFormatUI = (() => {
     sampleId = '',
     sampleQuery = '';
   const formats = () => config.mqttFormats || (config.mqttFormats = []);
+  const allFormats = () => [...GatewayMqttFormats.defaults(config), ...formats()];
   function render() {
     return (
-      '<div class="toolbar"><div><h2>MQTT-Nachrichtenformate</h2><p>JSON grafisch zusammenstellen und anschließend im Datenpunkt auswählen.</p></div><div class="toolbar-actions"><button data-mf-new>+ Eigenes Format</button><button class="primary" data-mf-preset>MeasureValue als Vorlage</button></div></div><div class="card"><h3>Vorhandene Formate</h3><p><strong>JSON mit Qualität und Zeitstempel</strong> – bisherige Ausgabe bleibt unverändert.<br><strong>Nur Wert</strong> – bisherige Ausgabe als einzelner Wert.<br><strong>MeasureValue</strong> – type, value, timestamp mit Europe/Berlin und unit; bei ungültigen Werten wird nicht gesendet.</p></div>' +
-      formats()
+      '<div class="toolbar"><div><h2>MQTT-Nachrichtenprofile</h2><p>JSON grafisch zusammenstellen und anschließend im Datenpunkt auswählen.</p></div><div class="toolbar-actions"><button data-mf-new>+ Eigenes Format</button><button data-mf-restore>Default-Profile wiederherstellen</button><button class="primary" data-mf-preset>MeasureValue als Vorlage</button></div></div>' +
+      allFormats()
         .map(
           (f) =>
             '<section class="card mqtt-format-card"><div><h3>' +
             esc(f.name) +
             '</h3><p>' +
+            (f.defaultKey ? 'Default-Profil · ' : '') +
             f.fields.length +
             ' Felder · ' +
             esc(f.timezone) +
-            '</p></div><div class="toolbar-actions"><button data-mf-edit="' +
+            '</p></div><div class="toolbar-actions"><button data-mf-default="' +
+            esc(f.defaultKey || '') +
+            '" data-mf-edit="' +
             esc(f.id) +
-            '">Bearbeiten & Vorschau</button><button data-mf-copy="' +
+            '">Bearbeiten & Vorschau</button><button data-mf-default="' +
+            esc(f.defaultKey || '') +
+            '" data-mf-copy="' +
             esc(f.id) +
             '">Kopieren</button><button class="danger" data-mf-delete="' +
             esc(f.id) +
-            '">Entfernen</button></div></section>',
+            '" ' +
+            (f.defaultKey ? 'hidden' : '') +
+            '>Entfernen</button></div></section>',
         )
         .join('') +
       '<div class="hint">Im Datenpunkt unter MQTT → Nachrichtenformat auswählen. Neue oder geänderte Formate werden mit „Änderungen aktivieren“ dauerhaft gespeichert und für die Ausgabe verwendet.</div>'
@@ -125,6 +133,8 @@ const MqttFormatUI = (() => {
     const d = document.getElementById('mqtt-format-dialog'),
       result = {
         id: draft.id,
+        ...(draft.defaultKey ? { defaultKey: draft.defaultKey } : {}),
+        output: d.querySelector('[data-mf-output]').value,
         name: d.querySelector('[data-mf-name]').value.trim(),
         timezone: d.querySelector('[data-mf-zone]').value.trim(),
         invalid: d.querySelector('[data-mf-invalid]').value,
@@ -218,7 +228,9 @@ const MqttFormatUI = (() => {
       out.textContent =
         payload === null
           ? 'Keine Nachricht: Der Beispiel-/Livewert hat keine gültige Qualität und dieses Format überspringt solche Werte.'
-          : JSON.stringify(JSON.parse(payload), null, 2);
+          : f.output === 'text'
+            ? payload
+            : JSON.stringify(JSON.parse(payload), null, 2);
       out.classList.remove('invalid');
     } catch (e) {
       out.textContent = e.message;
@@ -257,7 +269,11 @@ const MqttFormatUI = (() => {
             '</option>',
         )
         .join('') +
-      '</select></label></div><h3>JSON-Felder</h3><p class="sub">Feldnamen selbst wählen. Ein Punkt erzeugt ein Unterobjekt, z. B. <code>data.value</code>.</p><div data-mf-fields>' +
+      '</select></label><label class="field">Ausgabe<select data-mf-output><option value="json" ' +
+      (draft.output !== 'text' ? 'selected' : '') +
+      '>JSON-Objekt</option><option value="text" ' +
+      (draft.output === 'text' ? 'selected' : '') +
+      '>Nur Feldwert (ein Feld)</option></select></label></div><h3>Nachrichtenfelder</h3><p class="sub">Feldnamen selbst wählen. Ein Punkt erzeugt ein Unterobjekt, z. B. <code>data.value</code>.</p><div data-mf-fields>' +
       rows() +
       '</div><button type="button" data-mf-add>+ Feld hinzufügen</button></section><section class="mf-preview-panel"><h3>Live-Vorschau</h3><label class="field">Datenpunkt suchen<input type="search" data-mf-sample-search placeholder="Gerät oder Datenpunkt"></label><label class="field">Vorschau mit<select data-mf-sample></select></label><pre data-mf-preview aria-live="polite"></pre><p>Zahlen, Boolean und null behalten ihren JSON-Datentyp. „Einheit“ kommt aus dem Datenpunkt; ein fester Text kann sie bei Bedarf ersetzen.</p></section></div><p data-mf-error class="mf-error" role="alert"></p><div class="dialog-foot"><button type="button" data-mf-close>Abbrechen</button><button type="submit" class="primary">Format übernehmen</button></div></form>';
     samples();
@@ -268,12 +284,17 @@ const MqttFormatUI = (() => {
       try {
         const value = read();
         GatewayMqttFormats.validate(value);
-        const list = formats(),
-          index = list.findIndex((f) => f.id === value.id);
-        if (index < 0) {
-          if (list.length >= 100) throw Error('Maximal 100 Nachrichtenformate');
-          list.push(value);
-        } else list[index] = value;
+        if (value.defaultKey) {
+          config.mqttDefaults ||= {};
+          config.mqttDefaults[value.defaultKey] = value;
+        } else {
+          const list = formats(),
+            index = list.findIndex((f) => f.id === value.id);
+          if (index < 0) {
+            if (list.length >= 100) throw Error('Maximal 100 Nachrichtenformate');
+            list.push(value);
+          } else list[index] = value;
+        }
         setDirty();
         d.close();
         window.gatewayRender();
@@ -316,7 +337,7 @@ const MqttFormatUI = (() => {
       text =
         payload === null
           ? 'Keine Nachricht bei ungültiger Qualität.'
-          : key === 'value'
+          : GatewayMqttFormats.isText(config, key)
             ? payload
             : JSON.stringify(JSON.parse(payload), null, 2);
     } catch (e) {
@@ -348,6 +369,18 @@ const MqttFormatUI = (() => {
   document.addEventListener('click', (event) => {
     const b = event.target.closest('button');
     if (!b) return;
+    if (b.hasAttribute('data-mf-restore')) {
+      if (
+        confirm(
+          'Die drei Default-Profile auf den Auslieferungszustand zurücksetzen? Eigene Profile bleiben erhalten. Die Änderung wird mit „Änderungen aktivieren“ gespeichert.',
+        )
+      ) {
+        config.mqttDefaults = {};
+        setDirty();
+        window.gatewayRender();
+      }
+      return;
+    }
     if (b.hasAttribute('data-mf-new'))
       show({
         id: uid(),
@@ -360,8 +393,15 @@ const MqttFormatUI = (() => {
       show({ ...GatewayMqttFormats.preset(), id: uid(), name: 'MeasureValue – eigenes Format' });
     for (const key of ['mfEdit', 'mfCopy'])
       if (b.dataset[key]) {
-        const f = formats().find((f) => f.id === b.dataset[key]);
-        if (f) show(key === 'mfCopy' ? { ...f, id: uid(), name: f.name + ' (Kopie)' } : f);
+        const f = b.dataset.mfDefault
+          ? GatewayMqttFormats.defaults(config).find((f) => f.defaultKey === b.dataset.mfDefault)
+          : formats().find((f) => f.id === b.dataset[key]);
+        if (f)
+          show(
+            key === 'mfCopy'
+              ? { ...f, defaultKey: undefined, id: uid(), name: f.name + ' (Kopie)' }
+              : f,
+          );
       }
     if (b.hasAttribute('data-mf-close')) document.getElementById('mqtt-format-dialog').close();
     if (b.hasAttribute('data-mf-preview-close'))

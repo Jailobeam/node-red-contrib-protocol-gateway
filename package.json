@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-protocol-gateway",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "private": true,
   "description": "Modularer Node-RED-Protokollkonverter für Modbus TCP, MQTT und IEC 60870-5-104",
   "license": "GPL-3.0-only",

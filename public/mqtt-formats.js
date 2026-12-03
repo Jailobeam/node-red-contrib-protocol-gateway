@@ -33,6 +33,10 @@
     };
   }
   function validate(format) {
+    if (format.output !== undefined && !['json', 'text'].includes(format.output))
+      throw Error('Ungültiger Ausgabetyp');
+    if (format.output === 'text' && format.fields?.length !== 1)
+      throw Error('Nur Feldwert benötigt genau ein Feld');
     if (!format || typeof format.id !== 'string' || !format.id.trim() || format.id.length > 100)
       throw Error('Nachrichtenformat: ungültige ID');
     if (typeof format.name !== 'string' || !format.name.trim() || format.name.length > 150)
@@ -151,21 +155,29 @@
         }
         if (field.source === 'timestamp' && vars.timestamp === null)
           vars.timestamp = timestamp(state.time);
-        target[field.parts.at(-1)] =
-          field.source === 'constant' ? field.value : (vars[field.source] ?? null);
+        const value = field.source === 'constant' ? field.value : (vars[field.source] ?? null);
+        if (format.output === 'text')
+          return field.source === 'value' &&
+            typeof value === 'number' &&
+            Number.isInteger(point.decimals)
+            ? value.toFixed(point.decimals)
+            : typeof value === 'object' && value !== null
+              ? JSON.stringify(value)
+              : String(value);
+        target[field.parts.at(-1)] = value;
       }
       return JSON.stringify(result);
     };
   }
   function choices(config) {
     return [
-      ['json', 'JSON mit Qualität und Zeitstempel (bisherig)'],
-      ['value', 'Nur Wert'],
-      ['measurevalue', 'MeasureValue · Wert, Zeitstempel, Einheit'],
+      ...defaults(config).map((f) => [f.defaultKey, f.name]),
       ...(config.mqttFormats || []).map((f) => ['custom:' + f.id, f.name]),
     ];
   }
   function renderer(config, key) {
+    if (['json', 'value', 'measurevalue'].includes(key) && config.mqttDefaults?.[key])
+      return compile(config.mqttDefaults[key]);
     if (key === 'json')
       return (p, s) =>
         JSON.stringify({
@@ -188,5 +200,40 @@
     if (!f) throw Error('MQTT-Nachrichtenformat fehlt');
     return compile(f);
   }
-  return { sources, preset, validate, compile, choices, renderer };
+  function defaults(config = {}) {
+    const presets = [
+      {
+        id: 'default-json',
+        defaultKey: 'json',
+        name: 'JSON mit Qualität und Zeitstempel',
+        timezone: 'UTC',
+        invalid: 'send',
+        fields: ['id', 'name', 'value', 'quality', 'time', 'unit'].map((path) => ({
+          path,
+          source: path,
+        })),
+      },
+      {
+        id: 'default-value',
+        defaultKey: 'value',
+        name: 'Nur Wert',
+        timezone: 'UTC',
+        invalid: 'skip',
+        output: 'text',
+        fields: [{ path: 'value', source: 'value' }],
+      },
+      { ...preset(), id: 'default-measurevalue', defaultKey: 'measurevalue' },
+    ];
+    return presets.map((f) => ({
+      ...(config.mqttDefaults?.[f.defaultKey] || f),
+      defaultKey: f.defaultKey,
+    }));
+  }
+  function isText(config, key) {
+    const format = ['json', 'value', 'measurevalue'].includes(key)
+      ? defaults(config).find((f) => f.defaultKey === key)
+      : (config.mqttFormats || []).find((f) => 'custom:' + f.id === key);
+    return format?.output === 'text';
+  }
+  return { sources, preset, defaults, validate, compile, choices, renderer, isText };
 });

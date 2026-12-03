@@ -2,6 +2,20 @@
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+## 0.10.0 – Betriebsübersicht, Profiltransfer und Sortierung
+
+- Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
+- Einführungskarten und Ereignisverlauf aus der Übersicht entfernt. Changelog auf eigener Seite über Link unten beim Node-RED-Flow, sämtliche Versionen vollständig aufgeklappt.
+- Drei MQTT-Default-Profile als bearbeitbare Profile mit Vorschau und Wiederherstellen-Button; bestehende Formatzuordnungen und bisherige Nutzdaten bleiben kompatibel. Ausgabe wahlweise als JSON oder einzelner Feldwert; bearbeitete Defaults bei Geräteprofil-Exporten portabel mitführen.
+- Geräteprofil-Import und Gesamtexport in einem Import-/Export-Popup bündeln; pro Geräteprofil ein Exportieren-Button mit Formatwahl JSON/CSV.
+- Linke Navigation mit aufklappbarem Settings-Menü für MQTT-Server, IEC-104-Server, MQTT-Nachrichtenprofile und Geräteprofile. Aktiven Unterpunkt markieren und aufgeklappten Zustand bei der Liveaktualisierung beibehalten.
+- Geräte und Datenpunkte je Gerät per Drag-and-drop sortieren: Sortieren starten/beenden platzsparend neben Gerät anlegen, breite Ziehgriffe direkt am Namen und sichtbare Ablagemarkierung. Tastaturbedienung über denselben Griff. Die Reihenfolge bleibt nach Aktivierung, Neustart und Konfigurationsexport erhalten; Gerätezuordnungen und Datenpunktwerte bleiben unverändert.
+- Einzelne Modbus-Profile oder alle Profile als gut lesbare, eingerückte JSON-Dateien exportieren und nach manueller Bearbeitung wieder importieren.
+- Import mit serverseitiger Prüfung und Vorschau; bestehende Profile, Geräte und laufende Abfragen bleiben erhalten. Neue IDs und eindeutige Profilnamen verhindern Überschreiben vorhandener Vorlagen.
+- Verwendete eigene MQTT-Nachrichtenformate werden mitgenommen und beim Import neu zugeordnet. Zugangsdaten, IP-Adressen und aktive Verbindungsreferenzen gehören nicht zur Profildatei.
+- Beispiel-JSON und deutsche Anleitung zum Bearbeiten im Texteditor ergänzt. Bisherige einzelne Profilobjekte, Profil-Arrays und Profile aus Konfigurationsexporten werden ebenfalls angenommen.
+- Modbus-Profile zusätzlich als CSV für Excel/LibreOffice importieren und exportieren: eine Zeile pro Datenpunkt, strukturierte ASDU-/IOA-Spalten, Dezimalkomma, Formeln und eigene MQTT-Formate. Validierte Vorschau und CSV-Beispiel ergänzt.
+
 ## 0.9.2 – Strukturierte ASDU-Adressen und gemeinsame Profilübernahme
 
 - ASDU/CASDU als Zahl sowie Region (High-Byte) und Station (Low-Byte) bearbeiten; beide Darstellungen sofort gegenseitig umrechnen: ASDU = Region × 256 + Station.

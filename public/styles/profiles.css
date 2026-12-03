@@ -45,6 +45,7 @@
 .profile-row-actions {
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 .profile-card .device-meta {
@@ -134,4 +135,20 @@
   .profile-point {
     padding: 10px;
   }
+}
+.profile-transfer-options {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  min-width: min(390px, 75vw);
+}
+.profile-transfer-options button {
+  padding: 16px;
+  text-align: left;
+}
+.profile-transfer-options button small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-weight: 400;
 }

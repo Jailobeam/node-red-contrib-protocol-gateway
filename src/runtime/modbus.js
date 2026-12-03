@@ -52,6 +52,7 @@ function start(engine, byDevice) {
         if (gen !== engine.generation) return;
         try {
           requests++;
+          engine.traffic?.add('modbusRequests');
           const result = await client[methods[block.fc]](block.address, block.length);
           if (gen !== engine.generation) return;
           for (const p of block.points) {
@@ -103,18 +104,21 @@ function start(engine, byDevice) {
         }
       };
       try {
-        if (!client.isOpen)
+        if (!client.isOpen) {
           await client.connectTCP(d.host, {
             port: d.port,
             timeout: d.timeout,
             localAddress: engine.config.network?.clientAddress || undefined,
           });
+          if (gen === engine.generation) engine.traffic?.add('connections');
+        }
         if (gen !== engine.generation) {
           client.destroy(() => {});
           return;
         }
         if (!points.length) {
           requests++;
+          engine.traffic?.add('modbusRequests');
           try {
             await client.readHoldingRegisters(0, 1);
           } catch (e) {

@@ -33,9 +33,13 @@ const GatewayDevices = (() => {
           return (
             '<tr class="' +
             (p.enabled ? '' : 'disabled-row') +
-            '"><td class="point-name" title="' +
+            '" data-order-point="' +
+            esc(p.id) +
+            '">' +
+            '<td class="point-name" title="' +
             esc(p.name) +
             '">' +
+            GatewayOrderingUI.controls('points', p) +
             esc(p.name) +
             (p.formula
               ? ' <span class="formula-mark" title="' + esc(p.formula) + '">ƒ</span>'
@@ -107,6 +111,8 @@ const GatewayDevices = (() => {
         return (
           '<section class="device-card compact-card" data-device-card="' +
           esc(d.id) +
+          '" data-order-device="' +
+          esc(d.id) +
           '"><details class="device-details" data-device="' +
           esc(d.id) +
           '" ' +
@@ -114,6 +120,7 @@ const GatewayDevices = (() => {
           '><summary><span class="device-row-name" title="' +
           esc(d.name) +
           '">' +
+          GatewayOrderingUI.controls('devices', d) +
           esc(d.name) +
           '</span><span class="device-row-address mono">' +
           esc(d.host) +
@@ -181,7 +188,13 @@ const GatewayDevices = (() => {
   function devices() {
     const list = filteredDevices();
     return (
-      toolbar('devices', 'Gerät aufklappen, um Datenpunkte zu bearbeiten.') +
+      toolbar(
+        'devices',
+        GatewayOrderingUI.enabled()
+          ? 'Am Griff ⠿ ziehen und an der Markierung ablegen. Danach „Änderungen aktivieren“. Liveanzeige nach dem Sortieren wieder aktiv.'
+          : 'Gerät aufklappen, um Datenpunkte zu bearbeiten.',
+        `<button data-order-toggle aria-pressed="${GatewayOrderingUI.enabled()}">${GatewayOrderingUI.enabled() ? 'Sortieren beenden' : 'Sortieren starten'}</button>`,
+      ) +
       '<div class="device-filter"><input type="search" id="device-search" aria-label="Geräte nach Name, IP oder MQTT-Präfix suchen" placeholder="Name, IP, MQTT-Präfix oder Topic suchen …" value="' +
       esc(deviceQuery) +
       '" autocomplete="off"><span id="device-result-count">' +

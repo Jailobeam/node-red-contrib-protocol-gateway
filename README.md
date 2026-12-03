@@ -8,6 +8,23 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit der ersten erhaltenen Paketversion **0.2.1**. Ältere Einträge sind aus Paketen und Entwicklungsnachweisen rekonstruiert; nicht belegte frühere Versionsnummern und Release-Daten werden nicht erfunden.
 
+### 0.10.0 – Betriebsübersicht, Profiltransfer und Sortierung
+
+- Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
+- Einführungskarten und Ereignisverlauf aus der Übersicht entfernt. Changelog auf eigener Seite über Link unten beim Node-RED-Flow, sämtliche Versionen vollständig aufgeklappt.
+- Drei MQTT-Default-Profile als bearbeitbare Profile mit Vorschau und Wiederherstellen-Button; bestehende Formatzuordnungen und bisherige Nutzdaten bleiben kompatibel. Ausgabe wahlweise als JSON oder einzelner Feldwert; bearbeitete Defaults bei Geräteprofil-Exporten portabel mitführen.
+- Geräteprofil-Import und Gesamtexport in einem Import-/Export-Popup bündeln; pro Geräteprofil ein Exportieren-Button mit Formatwahl JSON/CSV.
+- Linke Navigation mit aufklappbarem Settings-Menü für MQTT-Server, IEC-104-Server, MQTT-Nachrichtenprofile und Geräteprofile. Aktiven Unterpunkt markieren und aufgeklappten Zustand bei der Liveaktualisierung beibehalten.
+- Geräte und Datenpunkte je Gerät per Drag-and-drop sortieren: Sortieren starten/beenden platzsparend neben Gerät anlegen, breite Ziehgriffe direkt am Namen und sichtbare Ablagemarkierung. Tastaturbedienung über denselben Griff. Die Reihenfolge bleibt nach Aktivierung, Neustart und Konfigurationsexport erhalten; Gerätezuordnungen und Datenpunktwerte bleiben unverändert.
+- Einzelne Modbus-Profile oder alle Profile als gut lesbare, eingerückte JSON-Dateien exportieren und nach manueller Bearbeitung wieder importieren.
+- Import mit serverseitiger Prüfung und Vorschau; bestehende Profile, Geräte und laufende Abfragen bleiben erhalten. Neue IDs und eindeutige Profilnamen verhindern Überschreiben vorhandener Vorlagen.
+- Verwendete eigene MQTT-Nachrichtenformate werden mitgenommen und beim Import neu zugeordnet. Zugangsdaten, IP-Adressen und aktive Verbindungsreferenzen gehören nicht zur Profildatei.
+- Beispiel-JSON und deutsche Anleitung zum Bearbeiten im Texteditor ergänzt. Bisherige einzelne Profilobjekte, Profil-Arrays und Profile aus Konfigurationsexporten werden ebenfalls angenommen.
+- Modbus-Profile zusätzlich als CSV für Excel/LibreOffice importieren und exportieren: eine Zeile pro Datenpunkt, strukturierte ASDU-/IOA-Spalten, Dezimalkomma, Formeln und eigene MQTT-Formate. Validierte Vorschau und CSV-Beispiel ergänzt.
+
+<details>
+<summary>Ältere Versionen anzeigen</summary>
+
 ### 0.9.2 – Strukturierte ASDU-Adressen und gemeinsame Profilübernahme
 
 - ASDU/CASDU als Zahl sowie Region (High-Byte) und Station (Low-Byte) bearbeiten; beide Darstellungen sofort gegenseitig umrechnen: ASDU = Region × 256 + Station.
@@ -18,9 +35,6 @@ Alle wesentlichen Änderungen des Protokoll-Gateways. Die Historie beginnt mit d
 - Bisheriges Konfigurationsformat beibehalten: Gespeichert wird weiterhin nur die numerische ASDU/CA. Alte Konfigurationen und Exporte bleiben importierbar.
 - Umrechnung, Eingabeprüfung und kombinierte Übernahme mit Oberflächentests sowie tatsächlichen IEC-104-Telegrammen geprüft.
 - Release-Beschreibungen automatisch aus dem Changelog der jeweiligen Version erzeugen; auf GitHub bleiben die aktuelle Version und zwei Vorgänger mit ihren Installationspaketen erhalten.
-
-<details>
-<summary>Ältere Versionen anzeigen</summary>
 
 ### 0.9.1 – Status nach der Update-Prüfung
 
@@ -198,7 +212,21 @@ Der bisherige Gateway-Node und die vorhandene Konfiguration bleiben bei einem Pa
 
 Weitere Wege, Updates und die Übernahme bestehender Konfigurationen beschreibt [die Installationsanleitung](INSTALLATION.md).
 
-Der vollständige Changelog ist auch direkt auf der **Übersicht** der Gateway-Oberfläche verfügbar. Die installierte Version ist zunächst aufgeklappt.
+Der vollständige Changelog ist über **Changelog** unten bei **Eigener Node-RED-Flow** auf einer eigenen Seite verfügbar. Alle Versionen werden vollständig aufgeklappt angezeigt.
+
+Die **Übersicht** zeigt offene Modbus-/MQTT-Verbindungen, IEC-104-Clients, gültige und ungültige Datenpunkte sowie Verbindungsaufbauten, Modbus-Abfragen, verarbeitete Werte und MQTT-Nachrichten pro Sekunde. Die Raten verwenden ein begrenztes 10-Sekunden-Fenster und werden nicht auf die Festplatte geschrieben. Verbindungsaufbauten zählen erfolgreiche Modbus-/MQTT-Verbindungen; MQTT-Nachrichten zählen erfolgreiche Publish-Rückmeldungen. CPU, RAM, Hostname, Betriebssystem, Architektur und Laufzeiten werden automatisch aktualisiert. System- und Node-RED-Prozesswerte sind getrennt. Unter Linux werden verfügbare cgroup-v2-Limits berücksichtigt, andernfalls die im Betriebssystem sichtbaren Ressourcen. Ereignisse bleiben auf **Fehler & Ereignisse**.
+
+Unter **Settings → MQTT-Nachrichtenprofile** stehen auch die drei Default-Profile als bearbeitbare Profile mit Vorschau bereit. Bestehende Datenpunkte behalten ihre Zuordnung. **Default-Profile wiederherstellen** setzt nach Rückfrage ausschließlich diese drei Vorgaben zurück; eigene Profile bleiben erhalten. Änderungen werden erst mit **Änderungen aktivieren** gespeichert. Neben JSON-Objekten ist **Nur Feldwert** für ein einzelnes Feld möglich.
+
+## Geräte und Datenpunkte sortieren
+
+Die linke Navigation bündelt **MQTT-Server**, **IEC-104-Server**, **MQTT-Nachrichtenprofile** und **Geräteprofile** unter dem aufklappbaren Menü **Settings**. Netzwerk und Sicherung & Hilfe bleiben direkt erreichbar. Die MQTT-Server sind die Ziel-Broker, zu denen das Gateway eine Verbindung aufbaut.
+
+Unter **Modbus-Geräte** steht **Sortieren starten/beenden** direkt neben **Gerät anlegen**. Im Sortiermodus Geräte oder Datenpunkte am kleinen Griff **⠿** ziehen und vor oder hinter der markierten Zeile ablegen. Datenpunkte werden innerhalb ihres Geräts sortiert. Bei aktiver Suche bleiben ausgeblendete Geräte erhalten; abgelegt wird an der Position des sichtbaren Zielgeräts in der vollständigen Liste. Alternativ den Griff mit der Tabulatortaste fokussieren und mit ↑/↓ oder Pos1/Ende verschieben. **Sortieren beenden** blendet die Griffe aus und setzt die Liveanzeige fort. **Änderungen aktivieren** speichert die Reihenfolge dauerhaft. Konfigurationsexporte und aus Geräten erstellte Profile behalten diese Reihenfolge bei.
+
+## Modbus-Profile als Datei
+
+Unter **Settings → Geräteprofile → Import / Export** lassen sich Profile importieren oder alle Profile als JSON/CSV exportieren. Einzelne Vorlagen haben einen **Exportieren**-Button mit Formatwahl. JSON eignet sich für den Texteditor, CSV für Massenänderungen in Excel oder LibreOffice: eine Zeile pro Datenpunkt, eigene Spalten für Modbus, Formeln, MQTT und strukturierte IEC-Adressen. Über **Profile importieren** werden die Dateien geprüft und mit Vorschau wieder hinzugefügt. Bestehende Geräte und Profile bleiben erhalten. [Dateiformate und Beispiele](docs/MODBUS-PROFILE.md).
 
 ## Updates über die Weboberfläche
 

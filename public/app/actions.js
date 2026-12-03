@@ -1,6 +1,7 @@
 document.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
+  if (GatewayNavigation.click(b)) return;
   if (b.dataset.copyPoint) {
     const p = config.points.find((p) => p.id === b.dataset.copyPoint);
     if (p) {
@@ -23,6 +24,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (b.closest('.device-details>summary,.profile-details>summary')) event.preventDefault();
+  if (GatewayOrderingUI.click(b)) return;
   if (b.dataset.status) {
     const p = config.points.find((p) => p.device === b.dataset.status && p.source === 'connection');
     openForm('points', p?.id, b.dataset.status, 'connection');
@@ -148,7 +150,7 @@ async function refresh() {
       (state.active ? '● Node-RED aktiv' : '○ Gateway-Node inaktiv') +
       ' · ' +
       new Date().toLocaleTimeString('de-DE');
-    if (!$('#dialog').open) render();
+    if (!$('#dialog').open && !(page === 'devices' && GatewayOrderingUI.enabled())) render();
   } catch (e) {
     $('#connection').textContent = 'Verbindung unterbrochen · ' + e.message;
   }

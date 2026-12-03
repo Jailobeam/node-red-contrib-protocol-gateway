@@ -1,0 +1,50 @@
+{
+  "format": "protocol-gateway-modbus-profiles",
+  "formatVersion": 1,
+  "profiles": [
+    {
+      "name": "Mein Zähler",
+      "description": "Registervorlage zum Bearbeiten im Texteditor",
+      "topicPrefix": "Messung/Zaehler",
+      "topicMode": "device-prefix",
+      "device": {
+        "port": 502,
+        "unitId": 1,
+        "interval": 60000,
+        "timeout": 2000,
+        "batchReads": true
+      },
+      "points": [
+        {
+          "name": "Temperatur",
+          "enabled": true,
+          "source": "modbus",
+          "address": 0,
+          "fc": 3,
+          "dataType": "uint16",
+          "order": "ABCD",
+          "scale": 0.1,
+          "offset": 0,
+          "formula": "",
+          "decimals": 2,
+          "unit": "°C",
+          "mqtt": {
+            "enabled": true,
+            "topic": "Temperatur",
+            "qos": 0,
+            "retain": false,
+            "format": "measurevalue"
+          },
+          "output": {
+            "enabled": true,
+            "ca": 3106,
+            "ioa": 66051,
+            "type": "M_ME_NC_1",
+            "doubleMode": "direct"
+          }
+        }
+      ]
+    }
+  ],
+  "mqttFormats": []
+}

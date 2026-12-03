@@ -238,11 +238,12 @@ test('an unresponsive device does not block healthy devices and recovers', async
   }
 });
 test('10k point configurations render collapsed device rows without eagerly building tables', () => {
-  const source = ['app/core.js', 'app/views/devices.js']
+  const source = ['app/core.js', 'ordering.js', 'ordering-ui.js', 'app/views/devices.js']
     .map((file) => fs.readFileSync(path.join(__dirname, '../public', file), 'utf8'))
     .join('\n');
   const ctx = vm.createContext({
     GatewayIecTypes: {},
+    document: { addEventListener() {} },
     GatewayDeviceSearch: require('../public/device-search'),
     crypto: { randomUUID: () => '' },
   });

@@ -15,7 +15,6 @@ function updateDeviceSearch() {
   return GatewayDevices.updateSearch();
 }
 function render() {
-  const overviewState = page === 'overview' ? GatewayOverview.capture() : null;
   pointsByDevice = new Map();
   for (const p of config.points) {
     if (!pointsByDevice.has(p.device)) pointsByDevice.set(p.device, []);
@@ -30,14 +29,10 @@ function render() {
     return;
   }
   $('#title').textContent = titles[page];
-  $('#nav').innerHTML = Object.keys(titles)
-    .map(
-      (k) =>
-        `<button class="${page === k ? 'active' : ''}" data-nav="${k}"><span class="symbol">${symbols[k]}</span>${titles[k]}</button>`,
-    )
-    .join('');
+  $('#nav').innerHTML = GatewayNavigation.render();
   $('#view').innerHTML = {
     overview: GatewayOverview.render,
+    changelog: GatewayChangelog.render,
     devices: GatewayDevices.render,
     profiles: ProfileUI.render,
     brokers: GatewayConnections.brokers,
@@ -47,7 +42,6 @@ function render() {
     network: GatewaySettings.network,
     settings: GatewaySettings.render,
   }[page]();
-  if (page === 'overview') GatewayOverview.restore(overviewState);
   document.querySelectorAll('[data-editor-link]').forEach((a) => {
     a.hidden = !gatewayMeta.editorPath;
     if (gatewayMeta.editorPath) a.href = gatewayMeta.editorPath;

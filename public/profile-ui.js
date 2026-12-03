@@ -7,8 +7,7 @@ const ProfileUI = (() => {
   const val = (n) => get(n)?.value || '';
   const number = (n) => Number(val(n));
   function render() {
-    const header =
-      '<div class="toolbar"><div><h2>Geräteprofile</h2><p>Modbus-Gerät einmal einrichten und mit anderer IP sowie eigenen Topics wiederverwenden.</p></div><button class="primary" data-profile-create>+ Profil erstellen</button></div>';
+    const header = `<div class="toolbar"><div><h2>Geräteprofile</h2><p>Modbus-Gerät einmal einrichten und mit anderer IP sowie eigenen Topics wiederverwenden.</p></div><div class="toolbar-actions"><button data-profile-transfer-menu>Import / Export</button><button class="primary" data-profile-create>+ Profil erstellen</button></div></div><p class="sub">Profile als JSON im Texteditor oder als CSV in Excel/LibreOffice gesammelt bearbeiten. <a href="api/profiles/example" download>JSON-Beispiel</a> · <a href="api/profiles/example.csv" download>CSV-Beispiel</a></p>`;
     const cards = profiles()
       .map(
         (p) =>
@@ -30,7 +29,9 @@ const ProfileUI = (() => {
           esc(p.id) +
           '">Bearbeiten</button><button class="primary" data-profile-load="' +
           esc(p.id) +
-          '">Als Gerät laden</button><button class="danger" data-profile-delete="' +
+          '">Als Gerät laden</button><button data-profile-export-menu="' +
+          esc(p.id) +
+          '">Exportieren</button><button class="danger" data-profile-delete="' +
           esc(p.id) +
           '">Entfernen</button></span></summary><div class="profile-body">' +
           (expandedProfiles.has(p.id) ? contents(p) : '') +
@@ -479,6 +480,7 @@ const ProfileUI = (() => {
     preview();
   }
   function submit() {
+    if (editing?.profileAction === 'import') return ProfileTransferUI.submit();
     try {
       const action = editing.profileAction;
       if (action === 'load' && val('loadIec') && bulkFilled() && !applyBulkAddress()) return;
@@ -570,6 +572,7 @@ const ProfileUI = (() => {
     }
   }
   function click(button) {
+    if (ProfileTransferUI.click(button)) return true;
     if (button.hasAttribute('data-profile-apply-address')) {
       applyBulkAddress();
       return true;

@@ -19,6 +19,7 @@ class Engine extends EventEmitter {
     this.file = path.join(dir, 'gateway.json');
     this.state = { points: {}, devices: {}, brokers: {}, iec: {}, logs: [] };
     this.clients = new Map();
+    this.traffic = new (require('./src/traffic'))();
     this.loops = [];
     this.generation = 0;
     this.config = fs.existsSync(this.file)
@@ -98,6 +99,7 @@ class Engine extends EventEmitter {
         x.iec,
         x.points,
         x.mqttFormats || [],
+        x.mqttDefaults || {},
         x.network?.clientAddress || '',
       ];
       const changed = !isDeepStrictEqual(runtime(c), runtime(this.config));

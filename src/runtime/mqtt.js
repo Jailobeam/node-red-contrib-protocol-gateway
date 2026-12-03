@@ -12,6 +12,7 @@ function start(engine) {
     const brokerContext = { brokerId: b.id, broker: b.name, address: b.url };
     client.on('connect', () => {
       if (gen === engine.generation) {
+        engine.traffic?.add('connections');
         const wasFault = engine.journal.active.has('broker:' + b.id);
         engine.state.brokers[b.id] = { status: 'verbunden' };
         engine.resolved('broker:' + b.id, 'MQTT-Verbindung wiederhergestellt');
@@ -94,7 +95,10 @@ function publish(engine, p, s) {
           ...engine.pointContext(p),
           topic,
         });
-      else engine.resolved('mqtt-point:' + p.id, 'MQTT-Datenpunkt wird wieder gesendet');
+      else {
+        engine.traffic?.add('mqttMessages');
+        engine.resolved('mqtt-point:' + p.id, 'MQTT-Datenpunkt wird wieder gesendet');
+      }
     });
 }
 module.exports = { start, publish };

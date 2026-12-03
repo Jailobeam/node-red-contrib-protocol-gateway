@@ -1,0 +1,47 @@
+.compact-card .order-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  margin: 0 6px 0 0;
+  border: 1px solid #cddcd8;
+  color: #16735f;
+  background: #edf7f3;
+  font-size: 19px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+}
+.order-grip {
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 3px 3px, currentColor 1.4px, transparent 1.6px);
+  background-size: 6px 6px;
+  pointer-events: none;
+}
+.compact-card .order-handle:active {
+  cursor: grabbing;
+}
+.order-handle:focus-visible {
+  outline: 2px solid #16735f;
+  outline-offset: 2px;
+}
+.order-dragging {
+  opacity: 0.45;
+}
+[data-order-device].order-drop-before {
+  box-shadow: 0 -3px 0 #119c7c;
+}
+[data-order-device].order-drop-after {
+  box-shadow: 0 3px 0 #119c7c;
+}
+tr.order-drop-before > td {
+  box-shadow: inset 0 3px 0 #119c7c;
+}
+tr.order-drop-after > td {
+  box-shadow: inset 0 -3px 0 #119c7c;
+}

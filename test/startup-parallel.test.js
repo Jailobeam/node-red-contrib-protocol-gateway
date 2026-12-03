@@ -107,4 +107,7 @@ test('three devices with 50 points start together despite 60-second polling cade
   assert.equal(requestTimes.length, 3, 'warm-up must not trigger immediate duplicate polls');
   assert.equal(engine.scheduler.limit, 32);
   assert.equal(engine.state.points['p2-49'].value, 249);
+  const rates = engine.traffic.snapshot().rates;
+  assert.equal(rates.values / rates.modbusRequests, 50);
+  assert.equal(rates.connections, rates.modbusRequests);
 });

@@ -13,18 +13,17 @@ test('release history includes installed and earliest documented version', () =>
   ]);
 });
 
-test('overview shows local history and preserves expanded releases and scroll on refresh', async () => {
+test('dedicated changelog page shows every release expanded and escapes content', async () => {
   const app = await browser(fixture());
-  const current = app.$('[data-release-version="' + require('../package.json').version + '"]');
-  assert(current.open);
-  const old = app.$('[data-release-version="0.2.1"]');
-  old.open = true;
-  current.open = false;
-  app.$('.changelog-history').scrollTop = 123;
-  app.evaluate('render()');
-  assert(app.$('[data-release-version="0.2.1"]').open);
-  assert(!app.$('[data-release-version="' + require('../package.json').version + '"]').open);
-  assert.equal(app.$('.changelog-history').scrollTop, 123);
+  assert.equal(app.$('.changelog-history'), null);
+  assert(app.$('.aside-foot [data-nav="changelog"]'));
+  app.click('.aside-foot [data-nav="changelog"]');
+  assert.equal(app.$('#title').textContent, 'Changelog');
+  assert.equal(
+    app.$('.changelog-history').querySelectorAll('[data-release-version]').length,
+    releases.length,
+  );
+  assert.equal(app.$('.changelog-history').querySelector('details'), null);
   app.evaluate(
     'gatewayMeta.changelog = [{version:"<test>",title:"<img src=x onerror=alert(1)>",items:["<script>bad()</script>"]}]; render()',
   );

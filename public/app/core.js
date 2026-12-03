@@ -22,17 +22,19 @@ const $ = (s) => document.querySelector(s),
     );
 const titles = {
   overview: 'Übersicht',
+  changelog: 'Changelog',
   devices: 'Modbus-Geräte',
-  profiles: 'Profile',
-  brokers: 'MQTT-Broker',
-  mqttFormats: 'MQTT-Nachrichtenformate',
-  iec: 'IEC 104',
+  profiles: 'Geräteprofile',
+  brokers: 'MQTT-Server',
+  mqttFormats: 'MQTT-Nachrichtenprofile',
+  iec: 'IEC-104-Server',
   logs: 'Fehler & Ereignisse',
   network: 'Netzwerk',
   settings: 'Sicherung & Hilfe',
 };
 const symbols = {
   overview: '◫',
+  changelog: '≡',
   devices: '▤',
   profiles: '▧',
   points: '⌘',
@@ -92,8 +94,8 @@ function empty(list, title, text) {
 function table(headers, rows) {
   return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
-function toolbar(list, desc) {
-  return `<div class="toolbar"><div><h2>${titles[list]}</h2><p>${desc}</p></div><div class="toolbar-actions"><button class="primary" data-add="${list}">+ ${list === 'devices' ? 'Gerät' : list === 'points' ? 'Datenpunkt' : list === 'brokers' ? 'Broker' : 'Verbindung'} anlegen</button></div></div>`;
+function toolbar(list, desc, extra = '') {
+  return `<div class="toolbar"><div><h2>${titles[list]}</h2><p>${desc}</p></div><div class="toolbar-actions">${extra}<button class="primary" data-add="${list}">+ ${list === 'devices' ? 'Gerät' : list === 'points' ? 'Datenpunkt' : list === 'brokers' ? 'Broker' : 'Verbindung'} anlegen</button></div></div>`;
 }
 
 const field = (key, label, value = '', type = 'text', hint = '') =>

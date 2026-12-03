@@ -6,6 +6,16 @@ const Formula = require('./public/formula'),
 const MqttFormats = require('./public/mqtt-formats');
 const types = Object.keys(require('./public/iec-types'));
 function validate(c) {
+  if (c.mqttDefaults !== undefined) {
+    if (
+      !c.mqttDefaults ||
+      typeof c.mqttDefaults !== 'object' ||
+      Array.isArray(c.mqttDefaults) ||
+      Object.keys(c.mqttDefaults).some((k) => !['json', 'value', 'measurevalue'].includes(k))
+    )
+      throw Error('Ungültige MQTT-Default-Profile');
+    for (const f of Object.values(c.mqttDefaults)) MqttFormats.validate(f);
+  }
   if (c.mqttFormats === undefined) c.mqttFormats = [];
   if (!Array.isArray(c.mqttFormats) || c.mqttFormats.length > 100)
     throw Error('Maximal 100 MQTT-Nachrichtenformate');

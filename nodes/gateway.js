@@ -12,6 +12,7 @@ module.exports = function (RED) {
   let engine = null,
     owner = null;
   const router = express.Router();
+  const systemMetrics = new (require('../src/system-metrics'))();
   const adminPath =
     RED.settings.httpAdminRoot === false
       ? null
@@ -82,6 +83,25 @@ module.exports = function (RED) {
     }),
   );
   router.get('/api/config', (_req, res) => res.json(engine.publicConfig()));
+  router.get('/api/profiles/example.csv', (_req, res) =>
+    res.download(
+      path.join(__dirname, '../examples/Modbus-Profil.csv'),
+      'Modbus-Profil-Beispiel.csv',
+    ),
+  );
+  router.get('/api/profiles/example', (_req, res) =>
+    res.download(
+      path.join(__dirname, '../examples/Modbus-Profil.json'),
+      'Modbus-Profil-Beispiel.json',
+    ),
+  );
+  router.post('/api/profiles/import', express.json({ limit: '16mb' }), (req, res) => {
+    try {
+      res.json(require('../src/profile-import').prepare(req.body?.document, req.body?.fileType));
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
   router.put('/api/config', express.json({ limit: '16mb' }), async (req, res) => {
     try {
       if (['installing', 'restart-ready', 'restarting'].includes(updates.state.phase))
@@ -97,6 +117,13 @@ module.exports = function (RED) {
   router.get('/api/state', (_req, res) =>
     res.json({
       ...engine.state,
+      system: systemMetrics.sample(),
+      traffic: engine.traffic.snapshot(),
+      connections: {
+        modbus: (engine.modbus || []).filter((c) => c.isOpen).length,
+        mqtt: [...engine.clients.values()].filter((c) => c.connected).length,
+        iec: Object.values(engine.state.iec).reduce((n, s) => n + (s.clients || 0), 0),
+      },
       scheduler: engine.scheduler?.snapshot(),
       active: !!owner,
       iecReady: engine.bridgeReady || false,
