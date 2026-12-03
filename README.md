@@ -10,6 +10,8 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 
 ### 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
+- Lizenzseite in der Oberfläche mit Urhebern, Originalprojekten, enthaltenen Lizenztexten und Quellen ergänzt. IEC-Lizenz und Herkunftshinweise zusätzlich in die ZIP aufnehmen; fehlenden separaten MIT-Lizenztext des Wrappers als offenen Punkt kennzeichnen.
+
 - Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
 - Einführungskarten und Ereignisverlauf aus der Übersicht entfernt. Changelog auf eigener Seite über Link unten beim Node-RED-Flow, sämtliche Versionen vollständig aufgeklappt.
 - Drei MQTT-Default-Profile als bearbeitbare Profile mit Vorschau und Wiederherstellen-Button; bestehende Formatzuordnungen und bisherige Nutzdaten bleiben kompatibel. Ausgabe wahlweise als JSON oder einzelner Feldwert; bearbeitete Defaults bei Geräteprofil-Exporten portabel mitführen.
@@ -298,3 +300,17 @@ Das Ereignisprotokoll hält höchstens 2.000 historische Einträge; identische a
 ## Lizenz
 
 Der eigene Projektcode steht unter **GPL-3.0-only**. Nutzung und Änderungen sind auch kommerziell möglich; bei Weitergabe gelten die GPL-Bedingungen. Der vollständige Text steht in [LICENSE](LICENSE). Abhängigkeiten behalten ihre jeweiligen Lizenzen; insbesondere sind die Hinweise zur nativen IEC-Bibliothek zu beachten.
+
+### IEC-104-Bibliothek und Drittanbieter
+
+| Komponente              | Herkunft und Lizenz                                                                  | Quellen und Hinweise                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| lib60870-C              | Michael Zillgith / MZ Automation GmbH; GNU GPL Version 3 gemäß den Originalhinweisen | [Originalprojekt](https://github.com/mz-automation/lib60870), [GPL-Lizenztext](vendor/iec60870/GPL-3.0.txt), [enthaltene Quellen](vendor/iec60870/source/)                       |
+| ih-lib60870-node 1.0.79 | Node.js-Wrapper von Amigo909090; Upstream-Metadaten nennen MIT                       | [Verwendeter Ausgangsstand](https://github.com/Amigo909090/ih-lib60870-node/tree/252ac7e7e6e194610378a04a0c54bf04e0eb3fb7), [Herkunft und Buildstand](vendor/iec60870/NOTICE.md) |
+| node-addon-api          | Node.js API collaborators; MIT                                                       | [MIT-Lizenztext](vendor/iec60870/NODE-ADDON-API-LICENSE.md)                                                                                                                      |
+
+Die Anpassungen am nativen Binding ergänzen die lokale Bind-Adresse, den Listenerstatus und die Kennzeichnung der Bind-IP-Unterstützung. [Anpassungsskript](tools/patch-native.cjs) und [Build-Skript](tools/build-native.sh) sind enthalten. Vollständige Quellen und Lizenzhinweise liegen auch in der TGZ; die ZIP enthält zusätzlich `IEC60870-GPL-3.0.txt` und `IEC60870-NOTICE.md`.
+
+**Offener Punkt beim Wrapper:** Im verwendeten Upstream-Paket fehlt ein separater MIT-Lizenztext für `ih-lib60870-node`. Die Bestätigung durch den Urheber ist offen. Der MIT-Lizenztext von node-addon-api gehört zu einer separaten Abhängigkeit.
+
+Alle Herkunfts- und Lizenzangaben stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). In der Weboberfläche sind sie unten über **Lizenzen** erreichbar; die enthaltenen Lizenztexte können dort auch ohne Internet geöffnet werden.

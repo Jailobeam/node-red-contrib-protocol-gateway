@@ -4,6 +4,8 @@
 
 ## 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
+- Lizenzseite in der Oberfläche mit Urhebern, Originalprojekten, enthaltenen Lizenztexten und Quellen ergänzt. IEC-Lizenz und Herkunftshinweise zusätzlich in die ZIP aufnehmen; fehlenden separaten MIT-Lizenztext des Wrappers als offenen Punkt kennzeichnen.
+
 - Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
 - Einführungskarten und Ereignisverlauf aus der Übersicht entfernt. Changelog auf eigener Seite über Link unten beim Node-RED-Flow, sämtliche Versionen vollständig aufgeklappt.
 - Drei MQTT-Default-Profile als bearbeitbare Profile mit Vorschau und Wiederherstellen-Button; bestehende Formatzuordnungen und bisherige Nutzdaten bleiben kompatibel. Ausgabe wahlweise als JSON oder einzelner Feldwert; bearbeitete Defaults bei Geräteprofil-Exporten portabel mitführen.

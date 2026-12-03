@@ -4,7 +4,7 @@ Stand: 3. Dezember 2026, Version 0.10.0.
 
 ## Funktionsnachweise
 
-- 97 automatisierte Tests der gesammelten Änderungen unter Linux x64 mit Node.js 22.23.5 bestanden; die Funktionen liefen vor der Veröffentlichung als unveröffentlichter Stand auf Basis von 0.9.2.
+- 99 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
 - Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich Meldetypen, Adressierung, Ausfall und Wiederherstellung.
 - ASDU Region 12 / Station 34 ergibt 3106; ein tatsächliches IEC-104-Telegramm enthält dafür die Bytes 34 und 12. Die IOA wird unabhängig davon geprüft.
 - DOM-Tests für ASDU-Umrechnung in beide Richtungen, ungültige Eingaben, Profilbearbeitung und Profilladen. Gemeinsame ASDU-/IOA-Übernahme mit vollständigen Adressen und einzelnen Bytes; leere Teile und unterschiedliche Stationsadressen bleiben erhalten.
@@ -17,6 +17,8 @@ Stand: 3. Dezember 2026, Version 0.10.0.
 - Bereitstellung in einer Node-RED-Testumgebung per Web-Updater geprüft: geschützte Sicherung, Dienstneustart und Live-Abfrage der Systemmetriken. Konfiguration, Flows und Zugangsdaten blieben laut SHA-256-Prüfung unverändert. Eine vollständige visuelle Browserprüfung dieser Änderungen wurde nicht durchgeführt.
 
 - TCP-Lasttest mit 1000 Geräten und 50000 Datenpunkten bestanden: Minutenabfragen, Formel/Rundung und unabhängige MQTT-/IEC-TCP-Empfangsprüfung. Mindestens drei Modbus-/MQTT-Zyklen und zwei IEC-Zyklen je Punkt; Konfiguration und Flows danach anhand von SHA-256 unverändert bestätigt. [Messwerte und Grenzen](LASTTEST-50000.md).
+
+- Lizenzseite, Zuordnung der Urheber und lokale Lizenzdatei-Verknüpfungen geprüft. Die Dateiauswahl ist auf enthaltene Lizenztexte begrenzt; beliebige Dateipfade werden abgewiesen. Offline-Paketprüfung bestätigt zusätzliche IEC-Lizenzdateien in der ZIP und vorhandene Texte in der installierten TGZ.
 
 ## Veröffentlichungsprüfung
 

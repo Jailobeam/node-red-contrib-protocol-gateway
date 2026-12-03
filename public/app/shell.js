@@ -33,6 +33,7 @@ function render() {
   $('#view').innerHTML = {
     overview: GatewayOverview.render,
     changelog: GatewayChangelog.render,
+    licenses: GatewayLicenses.render,
     devices: GatewayDevices.render,
     profiles: ProfileUI.render,
     brokers: GatewayConnections.brokers,

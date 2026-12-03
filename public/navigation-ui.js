@@ -13,7 +13,7 @@ const GatewayNavigation = (() => {
       ['overview', 'devices', 'logs'].map(button).join('') +
       `<button class="nav-settings-toggle ${children.includes(page) ? 'active' : ''}" data-settings-toggle aria-expanded="${expanded}" aria-controls="settings-navigation"><span class="symbol" aria-hidden="true">⚙</span>Settings<span class="nav-chevron" aria-hidden="true">${expanded ? '▾' : '▸'}</span></button><div class="nav-submenu" id="settings-navigation" role="group" aria-label="Settings" ${expanded ? '' : 'hidden'}>${children.map(button).join('')}</div>` +
       ['network', 'settings'].map(button).join('') +
-      '<button class="nav-mobile-changelog" data-nav="changelog">Changelog</button>'
+      '<button class="nav-mobile-changelog" data-nav="changelog">Changelog</button><button class="nav-mobile-changelog" data-nav="licenses">Lizenzen</button>'
     );
   }
   function click(target) {

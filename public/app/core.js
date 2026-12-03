@@ -23,6 +23,7 @@ const $ = (s) => document.querySelector(s),
 const titles = {
   overview: 'Übersicht',
   changelog: 'Changelog',
+  licenses: 'Lizenzen',
   devices: 'Modbus-Geräte',
   profiles: 'Geräteprofile',
   brokers: 'MQTT-Server',
@@ -35,6 +36,7 @@ const titles = {
 const symbols = {
   overview: '◫',
   changelog: '≡',
+  licenses: '§',
   devices: '▤',
   profiles: '▧',
   points: '⌘',

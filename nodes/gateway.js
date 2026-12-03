@@ -83,6 +83,11 @@ module.exports = function (RED) {
     }),
   );
   router.get('/api/config', (_req, res) => res.json(engine.publicConfig()));
+  router.get('/api/licenses/:name', (req, res) => {
+    const file = require('../src/license-files').resolve(req.params.name);
+    if (!file) return res.status(404).json({ error: 'Lizenzdatei nicht gefunden' });
+    res.type('text/plain').sendFile(file);
+  });
   router.get('/api/profiles/example.csv', (_req, res) =>
     res.download(
       path.join(__dirname, '../examples/Modbus-Profil.csv'),

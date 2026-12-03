@@ -59,6 +59,8 @@ try {
   ])
     content[file] = fs.readFileSync(path.join(root, file));
   content['Gateway-Flow.json'] = fs.readFileSync(path.join(root, 'examples/Gateway.json'));
+  content['IEC60870-GPL-3.0.txt'] = fs.readFileSync(path.join(root, 'vendor/iec60870/GPL-3.0.txt'));
+  content['IEC60870-NOTICE.md'] = fs.readFileSync(path.join(root, 'vendor/iec60870/NOTICE.md'));
   content['web-updates-aktivieren.sh'] = fs.readFileSync(
     path.join(root, 'tools/enable-web-updates.sh'),
   );

@@ -25,6 +25,17 @@ async function check() {
     const installed = path.join(userDir, 'node_modules', name);
     const metadata = require(path.join(installed, 'package.json'));
     assert.equal(metadata.version, version);
+    assert.equal(
+      Buffer.from(files[folder + '/IEC60870-GPL-3.0.txt']).toString(),
+      fs.readFileSync(path.join(root, 'vendor/iec60870/GPL-3.0.txt'), 'utf8'),
+    );
+    assert(
+      Buffer.from(files[folder + '/IEC60870-NOTICE.md'])
+        .toString()
+        .includes('ih-lib60870-node'),
+    );
+    const licenseFiles = require(path.join(installed, 'src/license-files'));
+    for (const name of licenseFiles.names) assert(fs.existsSync(licenseFiles.resolve(name)));
     assert.deepEqual(metadata.cpu, [process.arch]);
     assert.deepEqual(metadata.os, ['linux']);
     assert(require(path.join(installed, 'vendor/iec60870')).gatewayLocalAddressSupport);

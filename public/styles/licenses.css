@@ -1,0 +1,20 @@
+.license-card {
+  line-height: 1.65;
+}
+.license-card h3 {
+  margin-top: 20px;
+  font-size: 15px;
+}
+.license-card code {
+  overflow-wrap: anywhere;
+}
+.license-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0;
+}
+.license-links a {
+  color: #16735f;
+  text-underline-offset: 3px;
+}
