@@ -80,8 +80,6 @@
 }
 .device-details summary .pill {
   margin-left: 9px;
-  background: #e2eeec;
-  color: #408275;
 }
 .device-points {
   padding: 23px 25px 25px;
@@ -494,7 +492,10 @@
   background: #d85b5b;
 }
 .quality-dot.warn {
-  background: #d3a24b;
+  background: #e0b900;
+}
+.quality-dot.inactive {
+  background: #e58b24;
 }
 .compact-card .point-actions button {
   width: 21px;

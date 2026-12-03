@@ -293,8 +293,12 @@ main {
   color: #aa3939;
 }
 .pill.warn {
-  background: #fff3df;
-  color: #9a6410;
+  background: #fff7bf;
+  color: #785c00;
+}
+.pill.inactive {
+  background: #ffedd5;
+  color: #9a4a00;
 }
 .toolbar {
   display: flex;

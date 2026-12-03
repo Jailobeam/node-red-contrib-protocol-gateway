@@ -22,14 +22,21 @@ const GatewayDevices = (() => {
             (Number.isInteger(p.decimals) ? ' · ' + p.decimals + ' Nachkommastellen' : '');
           const topic = p.mqtt?.enabled ? GatewayTopics.topic(device, p) : '',
             output = p.output?.enabled ? p.output : null;
-          const quality =
-              st.quality === 'good' ? 'good' : st.quality === 'invalid' ? 'bad' : 'warn',
-            qualityText =
-              (st.quality === 'good'
-                ? 'Gültig'
+          const quality = !p.enabled
+              ? 'inactive'
+              : st.quality === 'good'
+                ? 'good'
                 : st.quality === 'invalid'
-                  ? 'Ungültig'
-                  : 'Wartet') + (st.detail ? ' · ' + st.detail : '');
+                  ? 'bad'
+                  : 'warn',
+            qualityText =
+              (!p.enabled
+                ? 'Deaktiviert'
+                : st.quality === 'good'
+                  ? 'Gültig'
+                  : st.quality === 'invalid'
+                    ? 'Ungültig'
+                    : 'Wartet') + (st.detail ? ' · ' + st.detail : '');
           return (
             '<tr class="' +
             (p.enabled ? '' : 'disabled-row') +

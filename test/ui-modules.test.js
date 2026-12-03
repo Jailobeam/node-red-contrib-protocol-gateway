@@ -74,7 +74,9 @@ test('modular browser editor saves nested typed message fields and previews a se
   const app = await browser(fixture()),
     { $, click, input } = app;
   click('[data-nav="mqttFormats"]');
-  click('[data-mf-preset]');
+  assert.equal($('[data-mf-preset]'), null);
+  assert($('[data-mf-restore]'));
+  click('[data-mf-copy="default-measurevalue"]');
   assert($('#mqtt-format-dialog').open);
   assert.equal(JSON.parse($('[data-mf-preview]').textContent).type, 'MeasureValue');
   input('[data-mf-row="1"] [data-mf-path]', 'data.value');
@@ -99,6 +101,33 @@ test('modular browser editor saves nested typed message fields and previews a se
   assert.equal(message.data.value, 21.268);
   assert.equal(message.timestamp, '2026-12-02T12:52:00.618+01:00');
   assert.equal(message.unit, '°C');
+});
+
+test('device and server badges distinguish connected, disabled, failed and waiting states', async () => {
+  const c = fixture();
+  c.devices[0].enabled = true;
+  for (const [id, enabled] of [
+    ['off', false],
+    ['error', true],
+    ['waiting', true],
+  ])
+    c.devices.push({ ...c.devices[0], id, name: id, enabled });
+  const app = await browser(c);
+  app.evaluate(
+    'state.devices={d:{status:"verbunden"},off:{status:"verbunden"},error:{status:"Fehler"},waiting:{status:"warte"}};state.brokers.b={status:"verbunden"};state.iec.s={status:"verbunden"};',
+  );
+  app.click('[data-nav="devices"]');
+  for (const [id, kind] of [
+    ['d', 'good'],
+    ['off', 'inactive'],
+    ['error', 'bad'],
+    ['waiting', 'warn'],
+  ])
+    assert(app.$('[data-device-card="' + id + '"] .pill').classList.contains(kind), id);
+  app.click('[data-nav="brokers"]');
+  assert(app.$('#view .pill').classList.contains('inactive'));
+  app.click('[data-nav="iec"]');
+  assert(app.$('#view .pill').classList.contains('inactive'));
 });
 test('modular point form synchronizes structured IOA and keeps the formula help connected', async () => {
   const app = await browser(fixture()),

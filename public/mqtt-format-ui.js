@@ -21,7 +21,7 @@ const MqttFormatUI = (() => {
   const allFormats = () => [...GatewayMqttFormats.defaults(config), ...formats()];
   function render() {
     return (
-      '<div class="toolbar"><div><h2>MQTT-Nachrichtenprofile</h2><p>JSON grafisch zusammenstellen und anschließend im Datenpunkt auswählen.</p></div><div class="toolbar-actions"><button data-mf-new>+ Eigenes Format</button><button data-mf-restore>Default-Profile wiederherstellen</button><button class="primary" data-mf-preset>MeasureValue als Vorlage</button></div></div>' +
+      '<div class="toolbar"><div><h2>MQTT-Nachrichtenprofile</h2><p>JSON grafisch zusammenstellen und anschließend im Datenpunkt auswählen.</p></div><div class="toolbar-actions"><button data-mf-new>+ Eigenes Format</button><button data-mf-restore>Default-Profile wiederherstellen</button></div></div>' +
       allFormats()
         .map(
           (f) =>
@@ -401,8 +401,6 @@ const MqttFormatUI = (() => {
         invalid: 'skip',
         fields: [{ path: 'value', source: 'value' }],
       });
-    if (b.hasAttribute('data-mf-preset'))
-      show({ ...GatewayMqttFormats.preset(), id: uid(), name: 'MeasureValue – eigenes Format' });
     for (const key of ['mfEdit', 'mfCopy'])
       if (b.dataset[key]) {
         const f = b.dataset.mfDefault

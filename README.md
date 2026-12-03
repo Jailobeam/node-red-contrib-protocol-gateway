@@ -29,6 +29,8 @@ Das Gateway verbindet Feldgeräte mit MQTT-Anwendungen und einem Leitsystem. Ger
 - Opt-in-TCP-Lasttest in einer Testumgebung mit automatischer Konfigurationssicherung und Wiederherstellung vorbereitet.
 - TCP-Lasttest bestanden: 1000 Geräte, 50000 Punkte, 60-s-Takt, Formel/Rundung und unabhängige MQTT-/IEC-TCP-Empfangsprüfung. Mindestens drei Modbus-/MQTT-Zyklen und zwei IEC-Zyklen je Punkt; Ergebnisse und Grenzen in LASTTEST-50000.md dokumentiert. Testbereinigung per SHA-256 verifiziert.
 - Öffentliche Dokumentation und Beispiele auf technische Testbedingungen, Messwerte und reservierte Beispieladressen beschränken; automatisierte Inhaltsprüfung ergänzt.
+- Statusfarben vereinheitlichen: verbunden grün, deaktiviert orange, Fehler rot und wartende Zustände gelb. Statusfarben in Modbus-Gerätezeilen korrekt anwenden und deaktivierte MQTT-/IEC-Verbindungen unabhängig vom letzten Laufzeitstatus kennzeichnen.
+- Button „MeasureValue als Vorlage“ aus MQTT-Nachrichtenprofilen entfernen; vorhandene Profile können kopiert und Default-Profile wiederhergestellt werden.
 
 <details>
 <summary>Ältere Versionen anzeigen</summary>

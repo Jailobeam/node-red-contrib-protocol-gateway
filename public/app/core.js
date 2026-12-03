@@ -81,9 +81,13 @@ function setDirty() {
   $('#apply').disabled = false;
 }
 function badge(s) {
-  const good = ['verbunden', 'lauscht', 'good', 'gesendet', 'bereit'].includes(s),
-    bad = ['Fehler', 'invalid', 'Registerfehler', 'offline'].includes(s);
-  return `<span class="pill ${good ? 'good' : bad ? 'bad' : 'warn'}">${esc({ good: 'Gültig', invalid: 'Ungültig', waiting: 'Wartet' }[s] || s || 'Wartet')}</span>`;
+  const status = String(s || '')
+    .trim()
+    .toLowerCase();
+  const good = ['verbunden', 'lauscht', 'good', 'gesendet', 'bereit'].includes(status),
+    bad = ['fehler', 'invalid', 'registerfehler', 'offline', 'error'].includes(status),
+    inactive = ['deaktiviert', 'disabled'].includes(status);
+  return `<span class="pill ${inactive ? 'inactive' : good ? 'good' : bad ? 'bad' : 'warn'}">${esc({ good: 'Gültig', invalid: 'Ungültig', waiting: 'Wartet', warte: 'Wartet', disabled: 'Deaktiviert' }[status] || s || 'Wartet')}</span>`;
 }
 const name = (list, id) => config[list].find((x) => x.id === id)?.name || '—';
 const time = (t) => (t ? new Date(t).toLocaleTimeString('de-DE') : '—');
