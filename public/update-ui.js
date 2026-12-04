@@ -5,7 +5,11 @@ const GatewayUpdates = (() => {
     working = false,
     note = '',
     failed = false,
-    waitingRestart = false;
+    waitingRestart = false,
+    filePicker = null;
+  function hasFilePicker() {
+    return !!filePicker?.isConnected;
+  }
   function render() {
     const locked = working || ['installing', 'restart-ready', 'restarting'].includes(status?.phase);
     const candidate = status?.candidate;
@@ -77,12 +81,25 @@ const GatewayUpdates = (() => {
     }
   }
   document.addEventListener('click', (e) => {
+    if (e.target.matches?.('[data-update-file]') && !e.target.disabled) filePicker = e.target;
     const button = e.target.closest?.('[data-update-action]');
     if (button && !button.disabled) act(button.dataset.updateAction);
   });
   document.addEventListener('change', (e) => {
-    if (e.target.matches?.('[data-update-file]') && e.target.files?.[0])
-      act('upload', e.target.files[0]);
+    if (!e.target.matches?.('[data-update-file]')) return;
+    const file = e.target.files?.[0];
+    filePicker = null;
+    e.target.value = '';
+    if (file) act('upload', file);
   });
-  return { render, refresh };
+  document.addEventListener(
+    'cancel',
+    (e) => {
+      if (!e.target.matches?.('[data-update-file]')) return;
+      filePicker = null;
+      window.gatewayRender?.();
+    },
+    true,
+  );
+  return { render, refresh, hasFilePicker };
 })();

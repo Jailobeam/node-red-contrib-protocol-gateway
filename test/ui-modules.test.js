@@ -20,6 +20,23 @@ test('completed update check replaces the initial unchecked status', async () =>
   assert(!app.$('.update-card').textContent.includes('Noch kein Update geprüft.'));
 });
 
+test('polling preserves selected text and resumes rendering after deselection', async () => {
+  const app = await browser(fixture());
+  const view = app.$('#view').firstElementChild;
+  let selected = true;
+  app.window.getSelection = () => ({
+    isCollapsed: !selected,
+    toString: () => (selected ? 'Markierter Text' : ''),
+  });
+  await app.evaluate('refresh()');
+  await app.evaluate('refresh()');
+  assert.equal(app.$('#view').firstElementChild, view);
+  assert(app.$('#connection').textContent.includes('Gateway-Node inaktiv'));
+  selected = false;
+  await app.evaluate('refresh()');
+  assert.notEqual(app.$('#view').firstElementChild, view);
+});
+
 test('web updater previews a manual offline upload and requires installation confirmation', async () => {
   const app = await browser(fixture());
   const requests = [];
@@ -59,6 +76,12 @@ test('web updater previews a manual offline upload and requires installation con
   Object.defineProperty(input, 'files', {
     value: [{ name: 'gateway.tgz', size: 4, arrayBuffer: async () => new ArrayBuffer(4) }],
   });
+  app.event(input, 'click');
+  // Polling continues while the native file chooser is open.
+  await app.evaluate('refresh()');
+  await app.evaluate('refresh()');
+  assert.equal(app.$('[data-update-file]'), input);
+  assert(input.isConnected);
   app.event(input, 'change');
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert(app.$('.update-card').textContent.includes('0.9.1'));
@@ -69,6 +92,25 @@ test('web updater previews a manual offline upload and requires installation con
   app.window.confirm = () => false;
   app.click('[data-update-action="install"]');
   assert(!requests.some((r) => r.url === 'api/updates/install'));
+});
+
+test('cancelling the update file chooser resumes rendering and permits another selection', async () => {
+  const app = await browser(fixture());
+  app.window.fetch = async () => ({ ok: true, json: async () => ({ enabled: true }) });
+  await app.evaluate('GatewayUpdates.refresh()');
+  app.click('[data-nav="settings"]');
+  const input = app.$('[data-update-file]');
+  app.event(input, 'click');
+  app.evaluate('render()');
+  assert.equal(app.$('[data-update-file]'), input);
+  app.event(input, 'cancel');
+  assert.equal(app.evaluate('GatewayUpdates.hasFilePicker()'), false);
+  assert.notEqual(app.$('[data-update-file]'), input);
+  app.event(app.$('[data-update-file]'), 'click');
+  assert.equal(app.evaluate('GatewayUpdates.hasFilePicker()'), true);
+  app.click('[data-nav="devices"]');
+  app.click('[data-nav="settings"]');
+  assert.equal(app.evaluate('GatewayUpdates.hasFilePicker()'), false);
 });
 test('modular browser editor saves nested typed message fields and previews a selected live point', async () => {
   const app = await browser(fixture()),

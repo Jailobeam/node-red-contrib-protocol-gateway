@@ -14,7 +14,12 @@ function devicePoints(...args) {
 function updateDeviceSearch() {
   return GatewayDevices.updateSearch();
 }
-function render() {
+function render({ preserveSelection = false } = {}) {
+  const selection = window.getSelection?.();
+  // Poll runtime state without replacing text that is being selected or copied.
+  if (preserveSelection && selection && !selection.isCollapsed && selection.toString()) return;
+  // Keep the file input attached until the native file chooser has finished.
+  if (page === 'settings' && GatewayUpdates.hasFilePicker()) return;
   pointsByDevice = new Map();
   for (const p of config.points) {
     if (!pointsByDevice.has(p.device)) pointsByDevice.set(p.device, []);

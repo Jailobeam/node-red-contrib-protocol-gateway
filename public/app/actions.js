@@ -160,7 +160,8 @@ async function refresh() {
       (state.active ? '● Node-RED aktiv' : '○ Gateway-Node inaktiv') +
       ' · ' +
       new Date().toLocaleTimeString('de-DE');
-    if (!$('#dialog').open && !(page === 'devices' && GatewayOrderingUI.enabled())) render();
+    if (!$('#dialog').open && !(page === 'devices' && GatewayOrderingUI.enabled()))
+      render({ preserveSelection: true });
   } catch (e) {
     $('#connection').textContent = 'Verbindung unterbrochen · ' + e.message;
   }

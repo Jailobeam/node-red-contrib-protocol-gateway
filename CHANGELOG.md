@@ -4,6 +4,8 @@
 
 ## 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
+- Manuelles Update: Dateiauswahl vor dem regelmäßigen Neuaufbau der Oberfläche schützen, damit die TGZ-Datei zuverlässig übertragen und zur Installation angezeigt wird. Abbrechen und erneutes Auswählen derselben Datei unterstützen.
+- Textmarkierungen beim regelmäßigen Abruf des Betriebszustands erhalten, damit angezeigte Inhalte ausgewählt und kopiert werden können. Nach dem Aufheben der Markierung wird die Anzeige wieder aktualisiert.
 - Lizenzseite in der Oberfläche mit Urhebern, Originalprojekten, enthaltenen Lizenztexten und Quellen ergänzt. IEC-Lizenz und Herkunftshinweise zusätzlich in die ZIP aufnehmen; fehlenden separaten MIT-Lizenztext des Wrappers als offenen Punkt kennzeichnen.
 
 - Übersicht als Betriebsdashboard: offene Verbindungen und IEC-Clients, Durchsatz pro Sekunde, Scheduler, CPU/RAM für System und Node-RED sowie Systeminformationen und Laufzeiten. Begrenzte RAM-Zähler ohne dauerhafte Protokollierung; Linux-cgroup-v2-Limits berücksichtigen.
