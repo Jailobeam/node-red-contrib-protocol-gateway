@@ -32,7 +32,7 @@ const GatewayConnections = (() => {
             ['Verbindung', 'Rolle', 'Adresse', 'Status', ''],
             config.iec.map(
               (c) =>
-                `<tr><td><strong>${esc(c.name)}</strong><small>${c.enabled ? 'Aktiviert' : 'Deaktiviert'}</small></td><td><span class="badge">SERVER</span><small>Leitstelle verbindet sich</small></td><td class="mono">${esc(c.host)}:${c.port}</td><td>${badge(c.enabled ? state.iec[c.id]?.status || 'warte' : 'deaktiviert')}</td><td>${actions('iec', c.id)}</td></tr>`,
+                `<tr><td><strong>${esc(c.name)}</strong><small>${c.enabled ? 'Aktiviert' : 'Deaktiviert'}</small></td><td><span class="badge">SERVER</span><small>Leitstelle verbindet sich</small></td><td class="mono">${esc(c.host)}:${c.port}</td><td>${badge(c.enabled ? state.iec[c.id]?.status || 'warte' : 'deaktiviert')}<small>${esc(c.enabled ? state.iec[c.id]?.detail || '' : '')}</small></td><td>${actions('iec', c.id)}</td></tr>`,
             ),
           )
         : empty(

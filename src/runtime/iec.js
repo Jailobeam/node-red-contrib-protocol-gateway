@@ -36,7 +36,7 @@ function start(engine, gen = engine.generation) {
             s.detail || 'IEC-104-Serverfehler',
             context,
           );
-        else {
+        else if (s.status === 'lauscht' || s.status === 'verbunden') {
           engine.resolved('iec-server:' + id, 'IEC-104-Server wieder bereit');
           if (s.status === 'verbunden') {
             if (engine.journal.active.has('iec-client:' + id))
@@ -51,7 +51,7 @@ function start(engine, gen = engine.generation) {
               'Leitsystemverbindung unterbrochen; Server lauscht weiter',
               context,
             );
-          else if (!previous)
+          else if (!previous || previous.status === 'warte')
             engine.log('IEC-104-Server lauscht auf Verbindungen', 'info', 'IEC 104', context);
         }
       }

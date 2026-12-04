@@ -22,7 +22,9 @@ Die erste Geräteabfrage startet ohne Intervall-Startstaffel. Danach wird die ur
 
 ## IEC-Prozess
 
-`iec.js` startet `iec-worker.js` als Unterprozess. Die native Umsetzung liegt in `iec-native.js`; Datentypzuordnung und Wertebereiche liegen getrennt. Das Beenden oder Neustarten einer nativen Verbindung blockiert dadurch nicht den Node-RED-Deploy. Bestehende Einstiegspunkte im Projektverzeichnis bleiben bewusst erhalten.
+`iec.js` startet je aktiviertem IEC-104-Server einen eigenen `iec-worker.js`-Unterprozess. Vor dem Start wird die Bind-Adresse mit einem kurz geöffneten TCP-Listener geprüft; dadurch werden fehlende lokale IPs und belegte Ports mit Betriebssystemfehlern erkennbar. Ein fehlgeschlagener Start oder Prozessabbruch löst nach fünf Sekunden einen neuen Versuch aus. Die asynchrone native Startphase hat eine eigene Bereitschaftsprüfung und erscheint als Warten. Laufende Server bleiben von Wiederholungen anderer Server unberührt. Letzte Datenpunktwerte werden beim Wiederanlauf erneut übertragen; Stoppen oder Deaktivieren beendet auch ausstehende Wiederholungen.
+
+Die native Umsetzung liegt in `iec-native.js`; Datentypzuordnung und Wertebereiche liegen getrennt. Das Beenden oder Neustarten einer nativen Verbindung blockiert dadurch nicht den Node-RED-Deploy. Bestehende Einstiegspunkte im Projektverzeichnis bleiben erhalten.
 
 ## Browser
 

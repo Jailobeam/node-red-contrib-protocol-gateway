@@ -4,6 +4,9 @@
 
 ## 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
+- IEC-104-Listener nach Startfehlern oder Prozessabbrüchen automatisch im Abstand von fünf Sekunden neu starten. Fehlende Bind-IP und belegten TCP-Port mit Ursache und Wiederholungshinweis anzeigen; die asynchrone Startphase als Warten darstellen.
+- IEC-104-Server in getrennten Protokollprozessen überwachen, damit der Wiederanlauf eines Servers andere Listener nicht unterbricht. Letzte Datenpunktwerte beim Wiederanlauf übernehmen; ausstehende Wiederholungen beim Stoppen oder Deaktivieren beenden.
+- Wiederanlauf mit zunächst belegtem Port, Prozessabbruch, Werteübernahme per Generalabfrage, unabhängigem zweitem Listener und fehlender Bind-IP durch TCP-Tests absichern.
 - Manuelles Update: Dateiauswahl vor dem regelmäßigen Neuaufbau der Oberfläche schützen, damit die TGZ-Datei zuverlässig übertragen und zur Installation angezeigt wird. Abbrechen und erneutes Auswählen derselben Datei unterstützen.
 - Textmarkierungen beim regelmäßigen Abruf des Betriebszustands erhalten, damit angezeigte Inhalte ausgewählt und kopiert werden können. Nach dem Aufheben der Markierung wird die Anzeige wieder aktualisiert.
 - Lizenzseite in der Oberfläche mit Urhebern, Originalprojekten, enthaltenen Lizenztexten und Quellen ergänzt. IEC-Lizenz und Herkunftshinweise zusätzlich in die ZIP aufnehmen; fehlenden separaten MIT-Lizenztext des Wrappers als offenen Punkt kennzeichnen.

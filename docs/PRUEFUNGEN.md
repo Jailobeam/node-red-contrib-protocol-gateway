@@ -1,10 +1,11 @@
 # Prüfstand der GitHub-Fassung
 
-Stand: 3. Dezember 2026, Version 0.10.0.
+Stand: 4. Dezember 2026, Version 0.10.0.
 
 ## Funktionsnachweise
 
-- 102 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- 104 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- IEC-104-Wiederanlauf bei zunächst belegtem Port und Prozessabbruch mit Werteübernahme per Generalabfrage geprüft. Ein zweiter Listener bleibt verbunden; fehlende Bind-IP und Abbruch ausstehender Wiederholungen werden geprüft.
 - Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich Meldetypen, Adressierung, Ausfall und Wiederherstellung.
 - ASDU Region 12 / Station 34 ergibt 3106; ein tatsächliches IEC-104-Telegramm enthält dafür die Bytes 34 und 12. Die IOA wird unabhängig davon geprüft.
 - DOM-Tests für ASDU-Umrechnung in beide Richtungen, ungültige Eingaben, Profilbearbeitung und Profilladen. Gemeinsame ASDU-/IOA-Übernahme mit vollständigen Adressen und einzelnen Bytes; leere Teile und unterschiedliche Stationsadressen bleiben erhalten.
