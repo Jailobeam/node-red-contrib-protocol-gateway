@@ -54,7 +54,7 @@ Die Laufzeit verwendet `protocol-gateway/gateway.json` und `protocol-gateway/eve
 
 ## Native Bibliothek
 
-Die reguläre Linux-x64-Bibliothek wurde für die lokale IEC-Bind-IP angepasst. Andere Architekturen benötigen einen eigenen Build. Quellen, Änderungsnachweise und Buildhinweise stehen unter [vendor/iec60870](vendor/iec60870) und in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Die Pakete für Linux x64 und ARM64 enthalten die passende native IEC-Bibliothek mit Bind-IP- und Schreibbefehls-Unterstützung. Bei der Installation ist kein eigener Build erforderlich. Quellen, Änderungsnachweise und Buildhinweise stehen unter [vendor/iec60870](vendor/iec60870), in [NATIVE-BEFEHLE.md](docs/NATIVE-BEFEHLE.md) und in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Web-Updates einrichten
 
