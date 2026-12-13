@@ -10,6 +10,7 @@ process.on('message', (msg) => {
       stack.start();
     }
     if (msg.action === 'value') stack?.publish(msg.id, msg.value, msg.quality);
+    if (msg.action === 'commandReply') stack?.reply(msg.requestId, msg.result);
   } catch (e) {
     if (process.connected) process.send({ event: 'error', message: e.stack || e.message });
   }

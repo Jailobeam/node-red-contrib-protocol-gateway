@@ -104,6 +104,7 @@ function validate(c) {
     }
   }
   const ioas = new Set();
+  const commands = new Set();
   const formulas = new Set();
   const route = (r, role) => {
     const conn = c.iec.find((i) => i.id === r.connection && i.role === role);
@@ -113,6 +114,12 @@ function validate(c) {
     if (!types.includes(r.type)) fail('Ungültiger IEC-Meldetyp');
   };
   for (const p of c.points) {
+    require('./public/iec-write').validate(p, c.iec);
+    if (p.write?.enabled) {
+      const key = [p.write.connection, p.write.ca, p.write.ioa].join(':');
+      if (commands.has(key)) fail('Doppelte IEC-Befehlsadresse');
+      commands.add(key);
+    }
     if (p.source === 'modbus') {
       if (!c.devices.some((d) => d.id === p.device)) fail('Modbus-Gerät fehlt');
       num(p.address, 0, 65535, 'Registeradresse');

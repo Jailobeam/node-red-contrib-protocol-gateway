@@ -26,7 +26,13 @@ Die erste Geräteabfrage startet ohne Intervall-Startstaffel. Danach wird die ur
 
 Die native Umsetzung liegt in `iec-native.js`; Datentypzuordnung und Wertebereiche liegen getrennt. Das Beenden oder Neustarten einer nativen Verbindung blockiert dadurch nicht den Node-RED-Deploy. Bestehende Einstiegspunkte im Projektverzeichnis bleiben erhalten.
 
-## Browser
+## IEC-Schreibaufträge
+
+`public/iec-write.js` definiert Befehlstypen und validiert die Einstellungen gemeinsam für Browser und Server. `src/runtime/iec-commands.js` ordnet Befehle unabhängig von Meldeadressen zu, prüft Auswahl, Grenzen und Schreibformel und führt den Modbus-Auftrag mit Rücklesen aus. `src/modbus-encode.js` kodiert Rohwerte als Register mit der gewählten Bytefolge. Die Leseumrechnung bleibt vom Schreibweg getrennt.
+
+`src/device-queue.js` serialisiert Polling und Schreiben auf derselben Geräteverbindung. Jeder asynchrone Auftrag prüft den Konfigurationsstand. Schreibbefehle werden weder beim Polling noch beim Wiederanlauf erneut erzeugt. Die native Schnittstelle transportiert Befehlsmetadaten und Antworten über `iec-worker.js` und den zugehörigen Serverprozess. Details: [IEC-SCHREIBEN.md](IEC-SCHREIBEN.md).
+
+## Browser-Oberfläche
 
 Die Oberfläche verwendet direkt ladbare JavaScript-Module ohne Bundler. Fachmodule kapseln ihre internen Funktionen in einem eigenen Namensraum. Der bisherige gemeinsame Anwendungskontext ist in `public/app/core.js` zentral definiert; dieses Modul enthält Konfiguration, Zustand und gemeinsame Darstellungshelfer.
 

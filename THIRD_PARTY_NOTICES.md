@@ -18,6 +18,8 @@ Die lokale Erweiterung ruft bei `IEC104Server.start({ip: ...})` die native Bind-
 
 Zugehörige native Quellen liegen unter `vendor/iec60870/source/`. Fremde Lizenz- und Urheberhinweise werden beim Formatieren nicht verändert. Die beiliegenden Bibliotheksarchive gehören zum erhaltenen Upstream-Buildstand; die Betriebssystem-Binärdateien sind keine eigenständigen Dienste.
 
+Die zusätzliche IEC-Befehls-Schnittstelle ergänzt Empfangsmetadaten und korrekt gekennzeichnete Befehlsrückmeldungen. Erweiterte Quellen, Patch und lokale Buildnachweise stehen in [NATIVE-BEFEHLE.md](docs/NATIVE-BEFEHLE.md); Lizenz- und Urheberhinweise bleiben erhalten.
+
 ## JavaScript-Abhängigkeiten
 
 Die Hauptabhängigkeiten sind Express, modbus-serial, MQTT.js und tar für die Archivprüfung und Konfigurationssicherung. Ihre Versionen und transitiven Abhängigkeiten sind in `package-lock.json` festgehalten. Bei einem gebündelten TGZ bleiben die Lizenzdateien der installierten Abhängigkeiten enthalten.

@@ -12,14 +12,45 @@ class IEC {
     this.values = new Map();
     this.points = new Map(config.points.map((p) => [p.id, p]));
     this.stopped = false;
+    this.pendingCommands = new Map();
   }
   start() {
     for (const c of this.config.iec.filter((c) => c.enabled)) {
       try {
         const server = new IEC104Server((event, data) => {
           if (this.stopped) return;
+          if (event === 'data' && !Array.isArray(data) && data?.event === 'disconnected')
+            this.emit({
+              event: 'client-disconnected',
+              connectionId: c.id,
+              clientId: data.clientId,
+            });
           if (event === 'data' && Array.isArray(data))
             for (const cmd of data) {
+              if (cmd.typeId >= 45 && cmd.typeId <= 64) {
+                if (!native.gatewayCommandSupport) {
+                  this.emit({
+                    event: 'error',
+                    connectionId: c.id,
+                    message:
+                      'Native IEC-Bibliothek ohne Schreibbefehls-Unterstützung; lokale Bibliothek neu bauen.',
+                  });
+                  continue;
+                }
+                const requestId = require('node:crypto').randomUUID();
+                if (this.pendingCommands.size >= 128) {
+                  this.sendReply(server, cmd, { cot: 7, negative: true });
+                  continue;
+                }
+                const timer = setTimeout(
+                  () => this.reply(requestId, { cot: 10, negative: true }),
+                  180000,
+                );
+                timer.unref();
+                this.pendingCommands.set(requestId, { server, cmd, timer });
+                this.emit({ event: 'command', connectionId: c.id, requestId, command: cmd });
+                continue;
+              }
               if (cmd.typeId === 100) {
                 const ack = { typeId: 100, ioa: 0, value: cmd.val, asduAddress: cmd.asduAddress };
                 try {
@@ -58,6 +89,11 @@ class IEC {
               }
             }
         });
+        if (
+          this.config.points.some((p) => p.write?.enabled && p.write.connection === c.id) &&
+          !native.gatewayCommandSupport
+        )
+          throw Error('IEC-Schreiben benötigt die aktualisierte native Bibliothek.');
         if (c.host !== '0.0.0.0' && !native.gatewayLocalAddressSupport)
           throw Error('Diese native Bibliothek unterstützt keine Bind-IP auf dieser Plattform');
         server.start({
@@ -106,6 +142,32 @@ class IEC {
       timestamp: Date.now(),
     };
   }
+  sendReply(server, cmd, result) {
+    const kind = Object.values(require('./public/iec-write').types).find(
+      (type) => type.id === cmd.typeId,
+    )?.kind;
+    const value =
+      kind === 'single'
+        ? Boolean(cmd.val)
+        : ['float', 'normalized'].includes(kind)
+          ? String(cmd.val)
+          : cmd.val;
+    return server.sendCommands(cmd.clientId, [{ ...cmd, value, ...result }]);
+  }
+  reply(requestId, result) {
+    const pending = this.pendingCommands.get(requestId);
+    if (!pending) return;
+    const { server, cmd, timer } = pending;
+    try {
+      this.sendReply(server, cmd, result);
+    } catch (e) {
+      this.emit({ event: 'error', message: e.message });
+    }
+    if (result.negative || result.cot !== 7 || cmd.bselCmd) {
+      clearTimeout(timer);
+      this.pendingCommands.delete(requestId);
+    }
+  }
   publish(id, value, quality) {
     const p = this.points.get(id);
     if (!p?.output?.enabled) return;
@@ -135,6 +197,8 @@ class IEC {
   }
   stop() {
     this.stopped = true;
+    for (const pending of this.pendingCommands.values()) clearTimeout(pending.timer);
+    this.pendingCommands.clear();
     clearInterval(this.timer);
     for (const { obj } of this.connections.values())
       try {

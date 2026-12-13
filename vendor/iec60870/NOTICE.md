@@ -22,3 +22,11 @@ rejected on such builds rather than silently listening on every interface.
 Reproduction: `tools/build-native.sh` and `tools/patch-native.cjs` in the project
 source. These tools are build-time only; installation and normal operation do
 not need Python or a compiler. The native sources are not an additional service.
+
+Local command-extension builds replace the Linux x64/ARM64 bindings with the
+same wrapper sources plus command metadata, reply flags and normalized-setpoint
+reply support. See `docs/NATIVE-BEFEHLE.md` for exact build targets, hashes,
+local test results and remaining platform verification. This local build record
+supersedes the compiler details above for these two files. Other builds and all
+license notices remain unchanged. The command patch is reproducible with
+`tools/patch-command-native.cjs`.

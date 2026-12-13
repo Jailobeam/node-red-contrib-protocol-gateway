@@ -70,4 +70,5 @@ fs.writeFileSync(
     2,
   ),
 );
-console.log('Native IPv4 bind-address patch applied.');
+require('./patch-command-native.cjs')(dir);
+console.log('Native IPv4 bind-address and command patches applied.');

@@ -1,3 +1,4 @@
+#include <cmath>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -522,7 +523,10 @@ Napi::Value IEC104Server::SendCommands(const Napi::CallbackInfo& info) {
             }
 
             // Создание ASDU для группы
-            CS101_ASDU asdu = CS101_ASDU_create(alParams, false, (CS101_CauseOfTransmission)cot, 0, asduAddress, false, false);
+            bool negative = firstCmd.Has("negative") && firstCmd.Get("negative").ToBoolean().Value();
+            bool test = firstCmd.Has("test") && firstCmd.Get("test").ToBoolean().Value();
+            int originator = firstCmd.Has("originator") ? firstCmd.Get("originator").As<Napi::Number>().Int32Value() : 0;
+            CS101_ASDU asdu = CS101_ASDU_create(alParams, false, (CS101_CauseOfTransmission)cot, originator, asduAddress, test, negative);
             bool success = true;
 
         // Обработка всех команд в группе
@@ -870,6 +874,18 @@ Napi::Value IEC104Server::SendCommands(const Napi::CallbackInfo& info) {
                     SetpointCommandNormalizedWithCP56Time2a_destroy(se);
                     break;
                 }
+                case C_SE_NA_1: {
+                    float value = std::stof(cmdObj.Get("value").As<Napi::String>().Utf8Value());
+                    if (!std::isfinite(value) || value < -1.0f || value > 1.0f) {
+                        CS101_ASDU_destroy(asdu);
+                        Napi::RangeError::New(env, "Normalized setpoint out of range").ThrowAsJavaScriptException();
+                        return env.Undefined();
+                    }
+                    SetpointCommandNormalized se = SetpointCommandNormalized_create(NULL, ioa, value, bselCmd, ql);
+                    CS101_ASDU_addInformationObject(asdu, (InformationObject)se);
+                    SetpointCommandNormalized_destroy(se);
+                    break;
+                }
                 case C_SE_NB_1: {
                     if (!cmdObj.Get("value").IsNumber()) {
                         Napi::TypeError::New(env, "C_SE_NB_1 requires 'value' as number (-32768 to 32767)").ThrowAsJavaScriptException();
@@ -1127,6 +1143,11 @@ bool IEC104Server::RawMessageHandler(void* parameter, IMasterConnection connecti
     IEC60870_5_TypeID typeID = CS101_ASDU_getTypeID(asdu);
     int numberOfElements = CS101_ASDU_getNumberOfElements(asdu);
     int receivedAsduAddress = CS101_ASDU_getCA(asdu);
+    // gateway command metadata
+    int receivedCot = CS101_ASDU_getCOT(asdu);
+    int receivedOriginator = CS101_ASDU_getOA(asdu);
+    bool receivedTest = CS101_ASDU_isTest(asdu);
+    bool receivedNegative = CS101_ASDU_isNegative(asdu);
     std::string clientIdStr;
 
     {
@@ -1456,6 +1477,11 @@ bool IEC104Server::RawMessageHandler(void* parameter, IMasterConnection connecti
                 msg.Set("asduAddress", Napi::Number::New(env, receivedAsduAddress));
                 msg.Set("ioa", Napi::Number::New(env, ioa));
                 msg.Set("val", Napi::Number::New(env, val));
+                msg.Set("cot", Napi::Number::New(env, receivedCot));
+                msg.Set("originator", Napi::Number::New(env, receivedOriginator));
+                msg.Set("test", Napi::Boolean::New(env, receivedTest));
+                msg.Set("negative", Napi::Boolean::New(env, receivedNegative));
+                msg.Set("elements", Napi::Number::New(env, numberOfElements));
                 msg.Set("quality", Napi::Number::New(env, quality));
                 msg.Set("bselCmd", Napi::Boolean::New(env, bselCmd));
                 msg.Set("ql", Napi::Number::New(env, ql));

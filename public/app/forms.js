@@ -46,9 +46,14 @@ const GatewayForms = (() => {
       bytes = GatewayIecAddress.split(r.ioa);
     } catch {}
     const structured =
-      '<div class="ioa-fields" data-ioa-prefix="' +
+      '<div class="ioa-fields" data-address-group data-address-kind="ioa" data-ioa-prefix="' +
       esc(prefix) +
       '">' +
+      GatewayAddressMode.choice('ioa') +
+      field(prefix + '.ioa', 'IOA (0–16777215)', r.ioa, 'number').replace(
+        '<label ',
+        '<label data-address-view="number" ',
+      ) +
       [
         ['high', 'High'],
         ['middle', 'Middle'],
@@ -56,9 +61,10 @@ const GatewayForms = (() => {
       ]
         .map(
           ([key, label]) =>
-            '<label class="field">IOA ' +
+            '<label class="field" data-address-view="structured">IOA ' +
             label +
             ' (0–255)<input id="ioa-' +
+            (prefix === 'write' ? 'write-' : '') +
             key +
             '" data-ioa-byte="' +
             key +
@@ -67,7 +73,7 @@ const GatewayForms = (() => {
             '"></label>',
         )
         .join('') +
-      '<div class="ioa-hint">IOA = High × 65536 + Middle × 256 + Low. Beide Darstellungen aktualisieren sich gegenseitig. Die ASDU-/Stationsadresse ist davon unabhängig.</div></div>';
+      '<div class="ioa-hint">Die Adresse bleibt beim Umschalten erhalten.</div></div>';
     return (
       select(prefix + '.connection', 'IEC-104-Server', r.connection, choices(config.iec)) +
       GatewayCaFields.render(
@@ -75,24 +81,46 @@ const GatewayForms = (() => {
         r.ca,
         'Gemeinsame Stationsadresse; getrennt von der IOA.',
       ) +
-      field(prefix + '.ioa', 'IOA unstrukturiert (0–16777215)', r.ioa, 'number') +
       structured +
-      select(prefix + '.type', 'Meldetyp (Typkennung)', r.type, types) +
-      '<div class="span2" data-double>' +
-      select(prefix + '.doubleMode', 'Wertzuordnung der Doppelmeldung', r.doubleMode || 'direct', [
-        ['direct', 'Registerwert 0–3 direkt übernehmen'],
-        ['boolean', '0 / false → AUS (1), ungleich 0 / true → EIN (2)'],
-      ]) +
-      '<p class="sub">0 = Zwischenstellung · 1 = AUS · 2 = EIN · 3 = unbestimmte Stellung.</p></div>'
+      select(
+        prefix + '.type',
+        prefix === 'write' ? 'Befehlstyp (Typkennung)' : 'Meldetyp (Typkennung)',
+        r.type,
+        prefix === 'write'
+          ? Object.entries(GatewayIecWrite.types).map(([key, t]) => [
+              key,
+              'T' + t.id + ' – ' + t.label,
+            ])
+          : types,
+      ) +
+      (prefix === 'write'
+        ? ''
+        : '<div class="span2" data-double>' +
+          select(
+            prefix + '.doubleMode',
+            'Wertzuordnung der Doppelmeldung',
+            r.doubleMode || 'direct',
+            [
+              ['direct', 'Registerwert 0–3 direkt übernehmen'],
+              ['boolean', '0 / false → AUS (1), ungleich 0 / true → EIN (2)'],
+            ],
+          ) +
+          '<p class="sub">0 = Zwischenstellung · 1 = AUS · 2 = EIN · 3 = unbestimmte Stellung.</p></div>')
     );
   }
   function syncIoaInput(target) {
-    const group = $('.ioa-fields');
+    const group =
+      target?.closest?.('.ioa-fields') ||
+      Array.from(document.querySelectorAll('.ioa-fields')).find(
+        (g) => target?.name === g.dataset.ioaPrefix + '.ioa',
+      );
     if (!group) return;
     const f = $('#form'),
       numeric = f.elements[group.dataset.ioaPrefix + '.ioa'];
     if (!numeric) return;
-    const inputs = ['high', 'middle', 'low'].map((k) => $('#ioa-' + k));
+    const inputs = ['high', 'middle', 'low'].map((k) =>
+      group.querySelector('[data-ioa-byte="' + k + '"]'),
+    );
     if (target === numeric) {
       try {
         const bytes = GatewayIecAddress.split(numeric.value);
@@ -113,15 +141,19 @@ const GatewayForms = (() => {
   }
   function checkIoaForm() {
     const f = $('#form');
-    if (!f.elements['output.enabled']?.checked) return;
     GatewayCaFields.validate(f);
-    const numeric = f.elements['output.ioa'];
-    const joined = GatewayIecAddress.join(
-      ...['high', 'middle', 'low'].map((k) => $('#ioa-' + k).value),
-    );
-    GatewayIecAddress.split(numeric.value);
-    if (joined !== Number(numeric.value))
-      throw Error('IOA und High/Middle/Low passen nicht zusammen');
+    for (const group of document.querySelectorAll('.ioa-fields')) {
+      if (!f.elements[group.dataset.ioaPrefix + '.enabled']?.checked) continue;
+      const numeric = f.elements[group.dataset.ioaPrefix + '.ioa'];
+      const joined = GatewayIecAddress.join(
+        ...['high', 'middle', 'low'].map(
+          (k) => group.querySelector('[data-ioa-byte="' + k + '"]').value,
+        ),
+      );
+      GatewayIecAddress.split(numeric.value);
+      if (joined !== Number(numeric.value))
+        throw Error('IOA und High/Middle/Low passen nicht zusammen');
+    }
   }
   function pastePoint(deviceId) {
     if (!pointClipboard) return;
@@ -190,6 +222,26 @@ const GatewayForms = (() => {
     $('#form button[type="submit"]').textContent = 'Übernehmen';
     const obj = structuredClone(preset || config[list].find((x) => x.id === id) || defaults(list));
     if (list === 'points') {
+      obj.write = {
+        enabled: false,
+        connection: obj.output?.connection || config.iec[0]?.id || '',
+        ca: obj.output?.ca || 1,
+        ioa: obj.output?.ioa ?? 1,
+        type: 'C_SE_NC_1',
+        mode: 'direct',
+        formula: '',
+        fc:
+          obj.fc === 1
+            ? 5
+            : ['bool', 'uint8', 'int8', 'int8extended', 'uint16', 'int16'].includes(obj.dataType)
+              ? 6
+              : 16,
+        min: '',
+        max: '',
+        readbackDelayMs: 0,
+        tolerance: 0,
+        ...obj.write,
+      };
       if (!id) {
         obj.device = deviceId;
         if (source === 'connection') {
@@ -334,7 +386,47 @@ const GatewayForms = (() => {
         '</div></section><section class="form-section"><h3>' +
         check('output.enabled', 'Als IEC 104 bereitstellen', obj.output.enabled) +
         '</h3><div class="grid" data-toggle="output.enabled">' +
-        routeFields('output', obj.output, 'server');
+        routeFields('output', obj.output, 'server') +
+        '</div></section><section class="form-section" data-source="modbus"><h3>' +
+        check(
+          'write.enabled',
+          'IEC-104-Befehle auf dieses Modbus-Register schreiben',
+          obj.write.enabled,
+        ) +
+        '</h3><div class="grid" data-toggle="write.enabled">' +
+        '<p class="span2 sub">Schreibt auf dieselbe Registeradresse mit dem oben gewählten Datentyp und der Bytefolge. Nur Coils und Holding-Register sind schreibbar. Nach jedem Auftrag wird zurückgelesen. Doppelbefehle: AUS (1) → x = 0, EIN (2) → x = 1.</p>' +
+        routeFields('write', obj.write) +
+        select('write.mode', 'Befehlsverfahren', obj.write.mode, [
+          ['direct', 'Direkt ausführen'],
+          ['select', 'Auswählen und Ausführen (Auswahl 30 s gültig)'],
+        ]) +
+        select('write.fc', 'Modbus-Schreibfunktion', obj.write.fc, [
+          [5, 'FC 5 – Einzelne Coil'],
+          [6, 'FC 6 – Ein Holding-Register'],
+          [16, 'FC 16 – Mehrere Holding-Register'],
+        ]) +
+        field(
+          'write.formula',
+          'Schreibformel (optional)',
+          obj.write.formula,
+          'text',
+          'x = IEC-Sollwert. Ergebnis = Modbus-Rohwert, ohne Lesefaktor/Offset. Beispiel: x * 10 oder round(x * 100). Leer = unverändert.',
+        ) +
+        field('write.min', 'IEC-Sollwert Minimum (optional)', obj.write.min, 'number') +
+        field('write.max', 'IEC-Sollwert Maximum (optional)', obj.write.max, 'number') +
+        field(
+          'write.readbackDelayMs',
+          'Wartezeit vor Rücklesen (ms, 0–5000)',
+          obj.write.readbackDelayMs,
+          'number',
+        ) +
+        field(
+          'write.tolerance',
+          'Rücklesetoleranz (Modbus-Rohwert, ≥ 0)',
+          obj.write.tolerance,
+          'number',
+        ) +
+        '<p class="span2 sub">Ausführung wird erst nach erfolgreichem Rücklesen bestätigt. Bei Abweichung wird der tatsächlich gelesene Wert gemeldet und der Schreibauftrag als fehlgeschlagen protokolliert. Schreibaufträge werden nicht automatisch wiederholt.</p>';
     html += '</div>';
     if (list === 'points') html += '</section>';
     $('#fields').innerHTML = html + addressList();
@@ -384,7 +476,8 @@ const GatewayForms = (() => {
       el.hidden = typeInfo[f.elements['output.type']?.value]?.kind !== 'double';
     });
     document.querySelectorAll('[data-toggle]').forEach((el) => {
-      const enabled = f.elements[el.dataset.toggle]?.checked;
+      const enabled =
+        f.elements[el.dataset.toggle]?.checked && !el.closest('[data-source]')?.hidden;
       el.style.opacity = enabled ? '1' : '.45';
       el.querySelectorAll('input,select').forEach((i) => (i.disabled = !enabled));
     });
@@ -394,6 +487,7 @@ const GatewayForms = (() => {
       length.hidden = !show;
       length.querySelector('input').disabled = !show || f.elements.source?.value !== 'modbus';
     }
+    GatewayAddressMode.refresh();
   }
   $('#form').addEventListener('change', (event) => {
     if (editing?.profileAction) ProfileUI.change(event);
@@ -441,6 +535,9 @@ const GatewayForms = (() => {
       if (input.name === 'clearPassword') continue;
       if (['fc', 'mqtt.qos'].includes(input.name)) v = Number(v);
       if (input.name === 'decimals') v = v === '' ? '' : Number(v);
+      if (['write.fc'].includes(input.name)) v = Number(v);
+      if (['output.ca', 'output.ioa', 'write.ca', 'write.ioa'].includes(input.name)) v = Number(v);
+      if (['write.min', 'write.max'].includes(input.name) && input.value === '') v = '';
       const parts = input.name.split('.');
       let t = copy;
       while (parts.length > 1) t = t[parts.shift()];
@@ -449,6 +546,8 @@ const GatewayForms = (() => {
     if (list === 'points') {
       try {
         GatewayFormula.compile(copy.formula);
+        if (copy.source !== 'modbus') copy.write.enabled = false;
+        GatewayIecWrite.validate(copy, config.iec);
         checkIoaForm();
         if (copy.source === 'modbus' && GatewayModbusFormats.isText(copy.dataType)) {
           if (

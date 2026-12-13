@@ -1,10 +1,13 @@
 # Prüfstand der GitHub-Fassung
 
-Stand: 4. Dezember 2026, Version 0.10.0.
+Stand: 13. Dezember 2026, Version 0.10.5.
 
 ## Funktionsnachweise
 
-- 104 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- 113 automatisierte Tests unter Linux x64 mit Node.js 22.23.5 bestanden.
+- IEC-104-Schreibbefehle auf Modbus FC 5/6/16 einschließlich Schreibformeln, Bytefolge, Rücklesen und positiver/negativer IEC-Bestätigung mit tatsächlichen TCP-Verbindungen geprüft. Auswahl/Ausführen, Zeitstempel, Sollwertgrenzen, ungültige Befehle und Zeitüberschreitungen getestet; Schreibzugriffe werden nicht automatisch wiederholt.
+- Geordnete Geräte-Warteschlange für Lesen/Schreiben, Abbruch veralteter Aufträge und Import alter Konfigurationen ohne Schreibfreigabe geprüft.
+- Umschaltung strukturierter/unstrukturierter ASDU-/IOA-Eingaben für Meldung, Befehl und Profile durch DOM-Tests geprüft. Adressen bleiben numerisch erhalten; versteckte Felder werden bei der gemeinsamen Profilübernahme nicht angewendet.
 - IEC-104-Wiederanlauf bei zunächst belegtem Port und Prozessabbruch mit Werteübernahme per Generalabfrage geprüft. Ein zweiter Listener bleibt verbunden; fehlende Bind-IP und Abbruch ausstehender Wiederholungen werden geprüft.
 - Echte TCP-Tests für Modbus, MQTT und IEC 104, einschließlich Meldetypen, Adressierung, Ausfall und Wiederherstellung.
 - ASDU Region 12 / Station 34 ergibt 3106; ein tatsächliches IEC-104-Telegramm enthält dafür die Bytes 34 und 12. Die IOA wird unabhängig davon geprüft.

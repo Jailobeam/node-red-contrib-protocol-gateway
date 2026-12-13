@@ -168,17 +168,19 @@ const ProfileUI = (() => {
     const ioa = p.output.ioa + offset,
       parts = GatewayIecAddress.split(ioa);
     return (
-      '<label class="field span2">IOA unstrukturiert (0–16777215)<input type="number" name="pointIoa-' +
+      '<div class="ioa-fields profile-ioa" data-address-group data-address-kind="ioa">' +
+      GatewayAddressMode.choice('ioa') +
+      '<label class="field" data-address-view="number">IOA (0–16777215)<input type="number" name="pointIoa-' +
       i +
       '" data-profile-address="' +
       i +
       '" data-part="ioa" min="0" max="16777215" step="1" value="' +
       ioa +
-      '"></label><div class="ioa-fields profile-ioa">' +
+      '"></label>' +
       ['high', 'middle', 'low']
         .map(
           (k) =>
-            '<label class="field">IOA ' +
+            '<label class="field" data-address-view="structured">IOA ' +
             { high: 'High', middle: 'Middle', low: 'Low' }[k] +
             ' (0–255)<input type="number" data-profile-address="' +
             i +
@@ -189,7 +191,7 @@ const ProfileUI = (() => {
             '"></label>',
         )
         .join('') +
-      '<small class="ioa-hint">Endgültige IOA: als Zahl oder High / Middle / Low eingeben. Die Felder aktualisieren sich gegenseitig.</small></div>'
+      '<small class="ioa-hint">Die Adresse bleibt beim Umschalten erhalten.</small></div>'
     );
   }
   function topicRows(profile, load, offset = 0) {
@@ -330,22 +332,25 @@ const ProfileUI = (() => {
         'Optional: Nur ausgefüllte Teile werden übernommen. Leere Teile bleiben je Datenpunkt unverändert.',
         { partial: true },
       ) +
+      '<div class="ioa-fields profile-ioa" data-address-group data-address-kind="ioa" data-address-optional data-bulk-ioa>' +
+      GatewayAddressMode.choice('ioa') +
+      '<label class="field" data-address-view="number">IOA für alle (optional)<input type="number" name="bulk-ioa" min="0" max="16777215" step="1" placeholder="unverändert"></label>' +
       ['high', 'middle', 'low']
         .map(
           (k) =>
-            '<label class="field">' +
+            '<label class="field" data-address-view="structured">' +
             { high: 'High', middle: 'Middle', low: 'Low' }[k] +
             ' für alle (optional)<input type="number" name="bulk-' +
             k +
             '" min="0" max="255" step="1" placeholder="unverändert"></label>',
         )
         .join('') +
-      '<small class="ioa-hint">Nur die ausgefüllten Teile werden ersetzt. Leer = je Datenpunkt unverändert. Beispiel: nur High setzen, Middle und Low behalten.</small><button type="button" class="primary" data-profile-apply-address>ASDU / IOA übernehmen</button><span class="ioa-hint" id="profile-bulk-result" role="status"></span></fieldset>'
+      '<small class="ioa-hint">Nur sichtbare, ausgefüllte Felder werden übernommen. Strukturiert können auch einzelne Teile ersetzt werden. Leer = unverändert.</small></div><button type="button" class="primary" data-profile-apply-address>ASDU / IOA übernehmen</button><span class="ioa-hint" id="profile-bulk-result" role="status"></span></fieldset>'
     );
   }
   function bulkFilled() {
     return [...document.querySelectorAll('[data-ca-name="loadCa"] input, [name^="bulk-"]')].some(
-      (input) => input.value !== '',
+      (input) => input.value !== '' && !input.closest('[data-address-view]')?.hidden,
     );
   }
   function applyBulkAddress() {
@@ -353,26 +358,31 @@ const ProfileUI = (() => {
       if (!val('loadIec')) throw Error('Zuerst einen IEC-104-Server auswählen');
       const parts = {},
         caParts = {};
-      for (const k of ['high', 'middle', 'low']) {
-        const raw = val('bulk-' + k);
-        if (raw !== '') {
-          const value = Number(raw);
-          if (!Number.isInteger(value) || value < 0 || value > 255)
-            throw Error('High / Middle / Low: ganze Zahlen von 0 bis 255');
-          parts[k] = value;
+      const ioaGroup = document.querySelector('[data-bulk-ioa]');
+      if (GatewayAddressMode.structured(ioaGroup))
+        for (const k of ['high', 'middle', 'low']) {
+          const raw = val('bulk-' + k);
+          if (raw !== '') {
+            const value = Number(raw);
+            if (!Number.isInteger(value) || value < 0 || value > 255)
+              throw Error('High / Middle / Low: ganze Zahlen von 0 bis 255');
+            parts[k] = value;
+          }
         }
-      }
+      else if (val('bulk-ioa') !== '')
+        Object.assign(parts, GatewayIecAddress.split(val('bulk-ioa')));
       const group = document.querySelector('[data-ca-name="loadCa"]');
-      for (const k of ['region', 'station']) {
-        const raw = group.querySelector('[data-ca-part="' + k + '"]').value;
-        if (raw !== '') {
-          const value = Number(raw);
-          if (!Number.isInteger(value) || value < 0 || value > 255)
-            throw Error('Region / Station: ganze Zahlen von 0 bis 255');
-          caParts[k] = value;
+      if (GatewayAddressMode.structured(group))
+        for (const k of ['region', 'station']) {
+          const raw = group.querySelector('[data-ca-part="' + k + '"]').value;
+          if (raw !== '') {
+            const value = Number(raw);
+            if (!Number.isInteger(value) || value < 0 || value > 255)
+              throw Error('Region / Station: ganze Zahlen von 0 bis 255');
+            caParts[k] = value;
+          }
         }
-      }
-      if (val('loadCa') !== '') {
+      if (!GatewayAddressMode.structured(group) && val('loadCa') !== '') {
         const ca = Number(val('loadCa'));
         if (!Number.isInteger(ca) || ca < 1 || ca > 65534)
           throw Error('ASDU: ganze Zahl von 1 bis 65534');
@@ -409,6 +419,7 @@ const ProfileUI = (() => {
     }
   }
   function preview(event) {
+    syncBulkIoa(event?.target);
     syncAddress(event?.target);
     GatewayCaFields.sync(event?.target);
     if (!editing?.profileAction) return;
@@ -464,6 +475,37 @@ const ProfileUI = (() => {
             .join('/')
         : 'deaktiviert';
     });
+    GatewayAddressMode.refresh();
+  }
+  function syncBulkIoa(target) {
+    const group = target?.closest?.('[data-bulk-ioa]');
+    if (!group || target.matches?.('[data-address-mode]')) return;
+    const numeric = get('bulk-ioa'),
+      inputs = ['high', 'middle', 'low'].map((k) => get('bulk-' + k));
+    try {
+      if (target === numeric) {
+        const parts = numeric.value === '' ? null : GatewayIecAddress.split(numeric.value);
+        inputs.forEach((input, i) => {
+          input.value = parts ? Object.values(parts)[i] : '';
+        });
+      } else {
+        inputs.forEach((input) => {
+          if (
+            input.value !== '' &&
+            (!Number.isInteger(Number(input.value)) ||
+              Number(input.value) < 0 ||
+              Number(input.value) > 255)
+          )
+            throw Error('High / Middle / Low: ganze Zahlen von 0 bis 255');
+        });
+        numeric.value = inputs.some((input) => input.value === '')
+          ? ''
+          : GatewayIecAddress.join(...inputs.map((input) => input.value));
+      }
+      target.setCustomValidity('');
+    } catch (e) {
+      target.setCustomValidity(e.message);
+    }
   }
   function change(event) {
     if (!editing?.profileAction) return;

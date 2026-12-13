@@ -39,12 +39,14 @@ function publish(engine, p, value, quality = 'good', detail = '', options = {}) 
     lastGood: quality === 'good' ? time : prev?.lastGood,
     mqtt: 'aus',
     iec: 'aus',
+    write: prev?.write,
   };
   const s = engine.state.points[p.id];
   engine.publishMqtt(p, s);
   if (p.output?.enabled) {
     s.iec = engine.bridgeReady ? 'bereit' : 'Bridge offline';
-    if (engine.bridgeReady) engine.sendIEC({ action: 'value', id: p.id, value, quality });
+    // Cache values during listener startup so the first interrogation is current.
+    engine.sendIEC({ action: 'value', id: p.id, value, quality });
   }
   engine.emit('value', { topic: p.name, payload: value, gateway: { id: p.id, quality, time } });
 }

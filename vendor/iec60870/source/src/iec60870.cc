@@ -12,6 +12,7 @@ Napi::Object InitAll(Napi::Env env, Napi::Object exports) {
     IEC101Slave::Init(env, exports);           // Export IEC101Slave class
     IEC104Client::Init(env, exports);          // Export IEC104Client class
     exports.Set("gatewayLocalAddressSupport", Napi::Boolean::New(env, true));
+    exports.Set("gatewayCommandSupport", Napi::Boolean::New(env, true));
     return exports;
 }
 

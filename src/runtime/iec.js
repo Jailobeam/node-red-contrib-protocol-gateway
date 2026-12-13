@@ -1,8 +1,17 @@
 'use strict';
 const IEC = require('../../iec');
 function start(engine, gen = engine.generation) {
+  const commands = new (require('./iec-commands'))(engine, gen);
   engine.iec = new IEC(engine.config, (e) => {
     if (gen !== engine.generation) return;
+    if (e.event === 'command') {
+      void commands.handle(e);
+      return;
+    }
+    if (e.event === 'client-disconnected') {
+      commands.disconnect(e.connectionId, e.clientId);
+      return;
+    }
     if (e.event === 'ready') {
       engine.bridgeReady = true;
       engine.resolved('iec-process', 'IEC-104-Protokoll wieder bereit');

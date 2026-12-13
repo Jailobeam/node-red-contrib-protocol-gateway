@@ -6,6 +6,7 @@ const { buildReadPlan, nextDue } = require('../../modbus-plan');
 const PollScheduler = require('../../poll-scheduler');
 function start(engine, byDevice) {
   const gen = engine.generation;
+  engine.modbusAccess = new Map();
   engine.scheduler = new PollScheduler(32, (e) => {
     if (gen === engine.generation) engine.log('Abfrage: ' + e.message);
   });
@@ -35,6 +36,8 @@ function start(engine, byDevice) {
     client.setTimeout(d.timeout);
     client.setID(d.unitId);
     engine.modbus.push(client);
+    const run = require('../device-queue')(() => gen === engine.generation);
+    engine.modbusAccess.set(d.id, { client, run, device: d });
     const poll = async () => {
       if (gen !== engine.generation) return;
       const started = performance.now();
@@ -166,10 +169,10 @@ function start(engine, byDevice) {
         const now = performance.now();
         if (!firstPoll || due <= now) due = nextDue(due, d.interval, now);
         firstPoll = false;
-        scheduler.schedule(poll, due - now);
+        scheduler.schedule(() => run(poll), due - now);
       }
     };
-    scheduler.schedule(poll, 0);
+    scheduler.schedule(() => run(poll), 0);
   }
 }
 module.exports = { start };

@@ -9,6 +9,8 @@
     const p = JSON.parse(JSON.stringify(original));
     p.id = newId();
     p.device = deviceId;
+    // A copy must not create another active destination for the same command.
+    if (p.write) p.write.enabled = false;
     const base = String(original.name || 'Datenpunkt').slice(0, 470),
       names = new Set(config.points.filter((p) => p.device === deviceId).map((p) => p.name));
     let n = 1;

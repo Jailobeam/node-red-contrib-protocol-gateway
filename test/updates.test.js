@@ -98,8 +98,19 @@ test('update refuses symlinks and stale installation confirmations', async (t) =
   const first = await f.updater.prepare(await f.pack());
   await f.updater.prepare(await f.pack());
   await assert.rejects(() => f.updater.install(first.candidate.token), /erneut/);
-  await fs.symlink('../outside', path.join(f.source, 'link'));
-  await assert.rejects(() => f.pack().then((b) => inspect(b, process.arch)), /Verknüpfungen/);
+  // Build the unsafe archive entry directly; Windows need not grant symlink privileges.
+  const { Header } = await import('tar'),
+    { gzipSync, gunzipSync } = require('node:zlib');
+  const link = new Header({
+    path: 'package/link',
+    type: 'SymbolicLink',
+    linkpath: '../outside',
+    size: 0,
+    mode: 0o777,
+  });
+  link.encode();
+  const bytes = gzipSync(Buffer.concat([link.block, gunzipSync(await f.pack())]));
+  await assert.rejects(() => inspect(bytes, process.arch), /Verknüpfungen/);
 });
 test('installation backs up old module and credentials and waits for explicit restart', async (t) => {
   const f = await fixture(t);

@@ -6,17 +6,17 @@ const GatewayCaFields = (() => {
     try {
       parts = GatewayIecAddress.splitCa(value);
     } catch {}
-    return `<div class="ca-fields span2" data-ca-group ${partial ? 'data-ca-optional' : ''} data-ca-name="${esc(name)}"><label class="field">ASDU unstrukturiert (CA, 1–65534)<input name="${esc(name)}" data-ca-value type="number" min="1" max="65534" step="1" ${partial ? 'placeholder="unverändert"' : 'required'} value="${esc(value)}"></label>${[
+    return `<div class="ca-fields span2" data-ca-group data-address-group data-address-kind="ca" ${partial ? 'data-ca-optional' : ''} data-ca-name="${esc(name)}">${GatewayAddressMode.choice('ca')}<label class="field" data-address-view="number">ASDU (1–65534)<input name="${esc(name)}" data-ca-value type="number" min="1" max="65534" step="1" ${partial ? 'placeholder="unverändert"' : 'required'} value="${esc(value)}"></label>${[
       ['region', 'Region (High-Byte)'],
       ['station', 'Station (Low-Byte)'],
     ]
       .map(
         ([key, label]) =>
-          `<label class="field">${label} · 0–255<input data-ca-part="${key}" type="number" min="0" max="255" step="1" ${partial ? 'placeholder="unverändert"' : 'required'} value="${parts[key]}"></label>`,
+          `<label class="field" data-address-view="structured">${label} · 0–255<input data-ca-part="${key}" type="number" min="0" max="255" step="1" ${partial ? 'placeholder="unverändert"' : 'required'} value="${parts[key]}"></label>`,
       )
       .join(
         '',
-      )}<small class="ca-hint">ASDU = Region × 256 + Station. Zahl und Byte-Felder werden sofort gegenseitig umgerechnet. ${esc(hint)}</small></div>`;
+      )}<small class="ca-hint">Die Adresse bleibt beim Umschalten erhalten. ${esc(hint)}</small></div>`;
   }
   function valid(value) {
     GatewayIecAddress.splitCa(value);
@@ -26,6 +26,7 @@ const GatewayCaFields = (() => {
   function sync(target) {
     const group = target?.closest?.('[data-ca-group]');
     if (!group) return;
+    if (!target.matches?.('[data-ca-value], [data-ca-part]')) return;
     const numeric = group.querySelector('[data-ca-value]');
     const partial = group.hasAttribute('data-ca-optional');
     const inputs = ['region', 'station'].map((k) =>

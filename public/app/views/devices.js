@@ -64,6 +64,13 @@ const GatewayDevices = (() => {
             '"></span>' +
             formatValue(st.value, p) +
             (p.unit ? ' <span class="point-unit">' + esc(p.unit) + '</span>' : '') +
+            (p.write?.enabled
+              ? '<small title="' +
+                esc(st.write?.detail || 'Schreibauftrag mit anschließendem Rücklesen') +
+                '">Schreiben: ' +
+                esc(st.write?.status || 'bereit') +
+                '</small>'
+              : '') +
             '</td><td class="point-topic mono" title="' +
             esc(topic ? name('brokers', p.mqtt.broker) + ' · ' + topic : 'MQTT aus') +
             '">' +
@@ -90,6 +97,15 @@ const GatewayDevices = (() => {
                 ' · T' +
                 esc(typeInfo[output.type]?.id || output.type)
               : '—') +
+            (p.write?.enabled
+              ? '<small>Befehl: ' +
+                esc(p.write.ca) +
+                ' / ' +
+                esc(p.write.ioa) +
+                ' · T' +
+                esc(GatewayIecWrite.types[p.write.type]?.id) +
+                '</small>'
+              : '') +
             '</td><td class="point-actions"><span class="point-action-buttons"><button data-edit="points" data-id="' +
             esc(p.id) +
             '" title="Datenpunkt bearbeiten" aria-label="Datenpunkt bearbeiten: ' +

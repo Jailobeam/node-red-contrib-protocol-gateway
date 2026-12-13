@@ -21,7 +21,9 @@ class IEC {
         config: {
           ...this.config,
           iec: [c],
-          points: this.config.points.filter((p) => p.output?.connection === c.id),
+          points: this.config.points.filter(
+            (p) => p.output?.connection === c.id || p.write?.connection === c.id,
+          ),
         },
         state: { status: 'warte', clients: 0, detail: 'IEC-104-Server wird gestartet …' },
       };
@@ -111,10 +113,6 @@ class IEC {
         // The worker can cache values before its asynchronous listener is ready.
         entry.workerReady = true;
         const cached = [...this.values];
-        if (!this.ready) {
-          this.ready = true;
-          this.emit({ event: 'ready' });
-        }
         for (const [id, value] of cached)
           if (this.pointConnections.get(id) === entry.c.id)
             this.send(entry, { action: 'value', id, ...value });
@@ -131,6 +129,10 @@ class IEC {
         entry.running = true;
         entry.state = state;
         this.status();
+        if (!this.ready) {
+          this.ready = true;
+          this.emit({ event: 'ready' });
+        }
       } else if (msg.event === 'error' && !msg.id) {
         if (!entry.running) this.failure(entry, msg.message);
         else this.emit({ ...msg, connectionId: entry.c.id });
@@ -163,6 +165,10 @@ class IEC {
     this.values.set(id, { value, quality });
     const entry = this.servers.get(this.pointConnections.get(id));
     if (entry?.workerReady) this.send(entry, { action: 'value', id, value, quality });
+  }
+  reply(connectionId, requestId, result) {
+    const entry = this.servers.get(connectionId);
+    if (entry?.workerReady) this.send(entry, { action: 'commandReply', requestId, result });
   }
   async stop() {
     this.stopped = true;

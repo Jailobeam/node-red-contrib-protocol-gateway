@@ -48,7 +48,9 @@ document.addEventListener('click', (event) => {
     const used = config.points.some(
       (p) =>
         (list === 'brokers' && p.mqtt?.enabled && p.mqtt.broker === id) ||
-        (list === 'iec' && p.output?.enabled && p.output.connection === id),
+        (list === 'iec' &&
+          ((p.output?.enabled && p.output.connection === id) ||
+            (p.write?.enabled && p.write.connection === id))),
     );
     if (used) {
       message(

@@ -2,6 +2,20 @@
 
 Änderungsverlauf des Protokoll-Gateways ab Version **0.2.1**.
 
+## 0.10.5 – IEC-104-Schreibbefehle und übersichtlichere Adressierung
+
+- IEC-104-Befehle können auf Modbus-Coils und Holding-Register geschrieben werden. Unterstützt werden Einzel- und Doppelbefehle sowie normalisierte, skalierte und Float-Sollwerte, jeweils auch mit Zeitstempel.
+- Schreibfunktion je Datenpunkt mit eigener Befehlsadresse, Sollwertgrenzen und Schreibformel konfigurieren.
+- Direktbefehle und Auswahl/Ausführen unterstützen. Eine Auswahl ist 30 Sekunden gültig und an den jeweiligen Client und Originator gebunden.
+- Modbus-Schreibfunktionen FC 5, FC 6 und FC 16 einschließlich Datentyp und Bytefolge unterstützen. Bei 8-Bit-Werten bleibt das andere Registerbyte erhalten.
+- Geschriebene Werte anschließend zurücklesen und mit einstellbarer Verzögerung und Toleranz prüfen. Tatsächlich gelesene Werte über die bestehende Leseumrechnung zurückmelden.
+- Annahme und Ausführung gegenüber dem Leitsystem bestätigen; ungültige Befehle, Schreibfehler und Rückleseabweichungen negativ zurückmelden.
+- Lese- und Schreibzugriffe pro Modbus-Gerät geordnet abarbeiten. Schreibaufträge werden bei Fehlern oder Zeitüberschreitungen nicht automatisch wiederholt.
+- Letzten Schreibstatus in der Geräteansicht sowie Befehlsannahme, Erfolg und Fehler im Ereignisprotokoll anzeigen.
+- ASDU und IOA wahlweise strukturiert oder unstrukturiert eingeben. Nur die gewählte Darstellung anzeigen; die Adresse bleibt beim Umschalten erhalten. Die Auswahl gilt für Melde- und Befehlsadressen sowie die Profilbearbeitung und Profilübernahme. Bei gemeinsamer Übernahme gelten nur sichtbare, ausgefüllte Felder; einzelne strukturierte Teile bleiben separat ersetzbar.
+- Bestehende Konfigurationen bleiben kompatibel und erhalten keine automatische Schreibfreigabe. Vollständige JSON-Konfigurationen enthalten die neuen Schreibeinstellungen; kopierte Datenpunkte übernehmen keine aktive Schreibfreigabe.
+- Native Befehls-Schnittstelle für Linux x64 und ARM64 erweitern. TCP-Tests für Befehle, Formeln, Rücklesen, Ablehnung, Zeitüberschreitung und bestehende Leserichtungen ergänzen.
+
 ## 0.10.0 – Betriebsübersicht, Profiltransfer und 50.000 Datenpunkte
 
 - IEC-104-Listener nach Startfehlern oder Prozessabbrüchen automatisch im Abstand von fünf Sekunden neu starten. Fehlende Bind-IP und belegten TCP-Port mit Ursache und Wiederholungshinweis anzeigen; die asynchrone Startphase als Warten darstellen.

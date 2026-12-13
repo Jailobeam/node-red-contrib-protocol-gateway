@@ -255,6 +255,7 @@ test('real Modbus TCP → MQTT + IEC104 server; general interrogation and outage
     points: [p],
   });
   await until(() => mqttMessages.some((m) => m.topic === 'test/power' && m.payload.value === 26));
+  await until(() => engine.state.iec.server?.status === 'lauscht');
   assert.equal(modbusPeer, '127.0.0.3', 'Modbus must use the selected source interface');
   assert.equal(mqttPeer, '127.0.0.3', 'MQTT must use the selected source interface');
   await new Promise((resolve, reject) => {

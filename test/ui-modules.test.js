@@ -192,6 +192,41 @@ test('modular point form synchronizes structured IOA and keeps the formula help 
   assert.equal(app.evaluate('config.points[0].output.ioa'), 131587);
   assert.equal(app.evaluate('config.points[0].formula'), '1-x');
 });
+
+test('point editor saves independent IEC write route, structured addresses, formula and readback settings', async () => {
+  const c = fixture();
+  c.points[0].dataType = 'int16';
+  c.points[0].fc = 3;
+  const app = await browser(c);
+  app.click('[data-nav="devices"]');
+  const details = app.$('.device-details');
+  details.open = true;
+  app.event(details, 'toggle');
+  app.click('[data-edit="points"]');
+  const checkbox = app.$('[name="write.enabled"]');
+  checkbox.checked = true;
+  app.event(checkbox, 'change');
+  assert(!app.$('[name="write.formula"]').disabled);
+  app.input('[name="write.formula"]', 'round(x * 10)');
+  app.input('[name="write.ioa"]', '66051');
+  assert.equal(app.$('#ioa-write-high').value, '1');
+  app.input('#ioa-write-high', '4');
+  assert.equal(app.$('[name="write.ioa"]').value, '262659');
+  app.input('[data-ca-name="write.ca"] [data-ca-part="region"]', '12');
+  app.input('[data-ca-name="write.ca"] [data-ca-part="station"]', '34');
+  app.input('[name="write.readbackDelayMs"]', '150');
+  app.event(app.$('#form'), 'submit');
+  assert.equal(app.$('#form-error').textContent, '');
+  assert.equal(app.$('#dialog').open, false);
+  const point = app.evaluate('config.points[0]');
+  assert.equal(point.write.enabled, true);
+  assert.equal(point.write.ca, 3106);
+  assert.equal(point.write.ioa, 262659);
+  assert.equal(point.write.formula, 'round(x * 10)');
+  assert.equal(point.write.readbackDelayMs, 150);
+  assert.equal(point.write.min, '');
+  assert.equal(point.output.ioa, c.points[0].output.ioa);
+});
 test('device deletion cancellation and cascade remain scoped after action-module extraction', async () => {
   const c = fixture();
   c.devices.push({ ...c.devices[0], id: 'other', name: 'Anderes Gerät' });
